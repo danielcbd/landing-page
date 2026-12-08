@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vaga de Agente de Viagem | Rhein Viagens</title>
+<meta name="description" content="Vaga para Agente de Viagem em Juiz de Fora (MG). PJ, 40 horas semanais, salário fixo mais comissão. Candidate-se pelo formulário.">
+<link rel="canonical" href="https://rheinviagens.tur.br/contratacao/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rhein Viagens">
+<meta property="og:title" content="Vaga de Agente de Viagem | Rhein Viagens">
+<meta property="og:description" content="Vaga para Agente de Viagem em Juiz de Fora (MG). PJ, 40 horas semanais, salário fixo mais comissão.">
+<meta property="og:url" content="https://rheinviagens.tur.br/contratacao/">
+<meta property="og:image" content="https://rheinviagens.tur.br/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/favicon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="../assets/favicon-512.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#efe7d6;
+    --paper-deep:#e3d4b3;
+    --paper-line:#d8c69f;
+    --ink:#1d170f;
+    --ink-soft:#6e6353;
+    --rhein:#ff4d23;
+    --rhein-deep:#a82c10;
+    --board-bg:#17110a;
+    --board-line:rgba(243,231,201,0.14);
+    --board-text:#f3e7c9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans',sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none;}
+  img{max-width:100%;display:block;}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 24px;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .display{font-family:'Big Shoulders Display',sans-serif;font-weight:900;text-transform:uppercase;text-wrap:balance;}
+
+  /* ---------- perforation / ticket notch ---------- */
+  .perf{
+    position:relative;
+    border-top:2px dashed var(--ink-soft);
+    margin:22px 0;
+  }
+  .perf::before,.perf::after{
+    content:'';position:absolute;top:0;transform:translateY(-50%);
+    width:16px;height:16px;border-radius:50%;
+    background:var(--paper);border:2px solid var(--ink);
+  }
+  .perf::before{left:-30px;}
+  .perf::after{right:-30px;}
+
+  .barcode{
+    height:34px;width:150px;
+    background-image:repeating-linear-gradient(90deg,
+      var(--ink) 0 2px, transparent 2px 5px,
+      var(--ink) 5px 6px, transparent 6px 8px,
+      var(--ink) 8px 11px, transparent 11px 16px,
+      var(--ink) 16px 17px, transparent 17px 21px,
+      var(--ink) 21px 23px, transparent 23px 28px);
+    opacity:0.85;
+  }
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:var(--paper);
+    border-bottom:2px solid var(--ink);
+  }
+  header .wrap{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 24px;gap:16px;
+  }
+  .logo-img{height:26px;width:auto;}
+  .stub-btn{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:0.82rem;
+    letter-spacing:0.04em;text-transform:uppercase;
+    background:var(--ink);color:var(--paper);
+    padding:11px 18px 11px 22px;
+    position:relative;
+    border:2px solid var(--ink);
+    transition:background .15s ease, color .15s ease;
+  }
+  .stub-btn::before{
+    content:'';position:absolute;left:-2px;top:50%;transform:translate(-50%,-50%);
+    width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--ink);
+  }
+  .stub-btn:hover{background:var(--rhein);border-color:var(--rhein);color:var(--ink);}
+  .stub-btn.ghost{background:transparent;color:var(--ink);}
+  .stub-btn.ghost:hover{background:var(--ink);color:var(--paper);}
+
+  /* ---------- hero ---------- */
+  .hero{padding:56px 0 72px;}
+  .eyebrow{
+    display:inline-block;
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:0.78rem;
+    letter-spacing:0.12em;text-transform:uppercase;color:var(--rhein-deep);
+    border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);
+    padding:6px 0;margin-bottom:26px;
+  }
+  .hero h1{
+    font-size:clamp(3rem,10vw,6.2rem);
+    line-height:0.92;
+    max-width:900px;
+  }
+  .hero h1 .cut{color:var(--rhein);}
+  .hero p.lead{
+    margin-top:22px;font-size:1.15rem;color:var(--ink-soft);max-width:520px;
+    font-weight:500;
+  }
+
+  .pass{
+    --card-bg:var(--paper-deep);
+    margin-top:44px;
+    background:var(--paper-deep);
+    border:2px solid var(--ink);
+    max-width:640px;
+    padding:26px 30px 30px;
+  }
+  .pass-head{
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;
+  }
+  .pass-head .who{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:1.5rem;text-transform:uppercase;}
+  .pass-head .code{font-size:0.85rem;color:var(--ink-soft);}
+  .pass-fields{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:18px 24px;margin-top:20px;
+  }
+  .pass-fields .f-label{font-size:0.72rem;letter-spacing:0.1em;color:var(--ink-soft);text-transform:uppercase;}
+  .pass-fields .f-value{font-size:1.02rem;font-weight:600;margin-top:3px;}
+  .pass-stub{
+    margin-top:26px;
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;
+  }
+  .pass-ctas{display:flex;flex-wrap:wrap;gap:12px;}
+  .trust-line{
+    margin-top:24px;padding-top:18px;border-top:1px solid var(--paper-line);
+    font-size:0.82rem;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:8px 22px;
+  }
+  .trust-line strong{color:var(--ink);}
+  .cadastur-trigger{
+    font:inherit;color:var(--ink-soft);background:none;border:none;padding:0;cursor:pointer;
+    text-decoration:underline dotted;text-underline-offset:3px;
+  }
+  .cadastur-trigger:hover{color:var(--rhein-deep);}
+  .cadastur-trigger strong{color:inherit;}
+
+  /* ---------- cadastur modal ---------- */
+  .cadastur-overlay{
+    position:fixed;inset:0;background:rgba(23,17,10,0.72);
+    display:flex;align-items:center;justify-content:center;padding:24px;
+    z-index:200;opacity:0;pointer-events:none;transition:opacity 0.2s ease;
+  }
+  .cadastur-overlay.is-open{opacity:1;pointer-events:auto;}
+  .cadastur-modal{
+    position:relative;max-width:560px;width:100%;
+    background:var(--paper);border:3px solid var(--ink);
+    padding:20px;transform:translateY(12px);transition:transform 0.2s ease;
+  }
+  .cadastur-overlay.is-open .cadastur-modal{transform:translateY(0);}
+  .cadastur-modal img{width:100%;display:block;border:1px solid var(--ink);}
+  .cadastur-modal .perf{border-top:2px dashed var(--ink-soft);margin:16px -20px 0;position:relative;}
+  .cadastur-modal .perf::before,.cadastur-modal .perf::after{
+    content:'';position:absolute;top:0;transform:translateY(-50%);
+    width:16px;height:16px;border-radius:50%;background:rgba(23,17,10,0.72);border:2px solid var(--ink);
+  }
+  .cadastur-modal .perf::before{left:-8px;}
+  .cadastur-modal .perf::after{right:-8px;}
+  .cadastur-modal-foot{
+    display:flex;align-items:center;justify-content:space-between;padding-top:14px;gap:16px;flex-wrap:wrap;
+  }
+  .cadastur-modal-foot span{font-family:'IBM Plex Mono',monospace;font-size:0.8rem;color:var(--ink-soft);}
+  .cadastur-close{
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:0.8rem;letter-spacing:0.05em;
+    text-transform:uppercase;color:var(--ink);background:var(--paper-deep);border:2px solid var(--ink);
+    padding:8px 16px;cursor:pointer;
+  }
+  .cadastur-close:hover{background:var(--rhein);color:#fff;border-color:var(--ink);}
+
+  /* ---------- generic section chrome ---------- */
+  section{padding:76px 0;}
+  .head-block{max-width:640px;}
+  .head-block .eyebrow{margin-bottom:16px;}
+  .head-block h2{font-size:clamp(2rem,5.5vw,3.2rem);line-height:0.98;}
+  .head-block p{margin-top:14px;color:var(--ink-soft);font-size:1.02rem;max-width:520px;}
+
+  /* ---------- departures board ---------- */
+  .board-section{background:var(--board-bg);color:var(--board-text);}
+  .board-section .eyebrow{color:var(--rhein);border-color:var(--board-line);}
+  .board-section .head-block p{color:#b8ab8c;}
+  .board{
+    margin-top:40px;border-top:1px solid var(--board-line);
+  }
+  .board-row{
+    display:grid;
+    grid-template-columns:70px 1fr auto;
+    gap:18px;align-items:center;
+    padding:18px 4px;
+    border-bottom:1px solid var(--board-line);
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .board-row .code{color:var(--rhein);font-weight:700;font-size:0.95rem;white-space:nowrap;}
+  .board-row .info{display:flex;flex-direction:column;gap:5px;}
+  .board-row .info .name{
+    display:block;
+    font-family:'Big Shoulders Display',sans-serif;font-weight:800;
+    text-transform:uppercase;font-size:1.3rem;letter-spacing:0.01em;color:var(--board-text);
+  }
+  .board-row .info .desc{display:block;font-family:'IBM Plex Sans',sans-serif;color:#b8ab8c;font-size:0.9rem;}
+  .board-row .status{
+    font-size:0.75rem;letter-spacing:0.06em;color:var(--rhein);
+    border:1px solid var(--rhein);padding:5px 10px;white-space:nowrap;
+  }
+  @media (max-width:620px){
+    .board-row{grid-template-columns:58px 1fr;}
+    .board-row .code{font-size:0.82rem;}
+    .board-row .status{grid-column:1 / -1;justify-self:start;}
+  }
+
+  /* ---------- destinos ---------- */
+  .destinos-scroll{
+    margin:40px -24px 0;
+    padding:0 24px 14px;
+    display:flex;gap:20px;
+    overflow-x:auto;
+    scroll-snap-type:x proximity;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+  }
+  .destinos-scroll::-webkit-scrollbar{height:6px;}
+  .destinos-scroll::-webkit-scrollbar-thumb{background:var(--paper-line);}
+  .destino-card{
+    flex:0 0 230px;scroll-snap-align:start;
+    background:var(--paper);border:2px solid var(--ink);overflow:hidden;
+  }
+  .destino-card img{width:100%;height:170px;object-fit:cover;display:block;}
+  .destino-card .label{
+    padding:13px 16px;display:flex;align-items:center;justify-content:space-between;
+    border-top:2px dashed var(--ink-soft);
+  }
+  .destino-card .city{font-family:'Big Shoulders Display',sans-serif;font-weight:800;text-transform:uppercase;font-size:1.1rem;}
+  .destino-card .code{font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:var(--ink-soft);}
+
+  /* ---------- stamps / reviews ---------- */
+  .stamps-section{
+    background:var(--paper-deep);
+    border-top:3px double var(--ink);
+    border-bottom:3px double var(--ink);
+  }
+  .stamps-grid{
+    margin-top:44px;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:36px 28px;
+  }
+  .postcard{
+    position:relative;
+    background:var(--paper);
+    border:1px solid var(--ink);
+    padding:26px 24px 22px;
+  }
+  .postcard:nth-child(1){transform:rotate(-1.4deg);}
+  .postcard:nth-child(2){transform:rotate(0.9deg);}
+  .postcard:nth-child(3){transform:rotate(-0.6deg);}
+  .stamp{
+    position:absolute;top:-18px;right:18px;
+    width:74px;height:74px;border-radius:50%;
+    border:2.5px dashed var(--rhein-deep);
+    color:var(--rhein-deep);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono',monospace;font-weight:700;
+    transform:rotate(9deg);
+    mix-blend-mode:multiply;
+    background:rgba(239,231,214,0.6);
+  }
+  .stamp .score{font-size:1.15rem;line-height:1;}
+  .stamp .stars{font-size:0.6rem;letter-spacing:0.02em;margin-top:2px;}
+  .postcard .quote{font-size:0.95rem;line-height:1.6;color:var(--ink);margin-top:10px;}
+  .postcard .who{
+    margin-top:18px;padding-top:14px;border-top:1px dashed var(--ink-soft);
+    font-family:'IBM Plex Mono',monospace;font-size:0.82rem;
+  }
+  .postcard .who .name{font-weight:700;color:var(--ink);}
+  .postcard .who .meta{color:var(--ink-soft);}
+  .stamps-cta{
+    margin-top:40px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  }
+  .link-arrow{
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:0.9rem;
+    text-transform:uppercase;letter-spacing:0.04em;
+    border-bottom:2px solid var(--ink);padding-bottom:2px;
+  }
+
+  /* ---------- crew (founders) ---------- */
+  .crew-list{margin-top:36px;display:flex;flex-wrap:wrap;gap:16px;}
+  .tag{
+    position:relative;
+    background:var(--paper-deep);border:2px solid var(--ink);
+    padding:14px 22px 14px 34px;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .tag::before{
+    content:'';position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    width:9px;height:9px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);
+  }
+  .tag .name{font-weight:700;font-size:0.95rem;}
+  .tag .role{color:var(--ink-soft);font-size:0.78rem;text-transform:uppercase;letter-spacing:0.05em;}
+
+  /* ---------- final stub cta ---------- */
+  .stub-cta{
+    background:var(--rhein);color:var(--ink);
+    padding:52px 32px 40px;
+    margin:0 24px;
+    border:2px solid var(--ink);
+  }
+  .stub-cta .kicker{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:0.85rem;letter-spacing:0.1em;text-transform:uppercase;}
+  .stub-cta h2{font-size:clamp(2.1rem,6vw,3.4rem);margin-top:10px;line-height:0.95;}
+  .stub-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;}
+  .stub-cta .stub-btn{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .stub-cta .stub-btn:hover{background:var(--paper);color:var(--ink);}
+  .stub-cta .stub-btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink);}
+  .stub-cta .stub-btn.ghost:hover{background:var(--ink);color:var(--paper);}
+  .stub-cta .stub-btn::before{border-color:var(--ink);}
+
+  /* ---------- quote form ---------- */
+  .quote-card{
+    margin-top:40px;
+    background:var(--paper-deep);
+    border:2px solid var(--ink);
+    max-width:720px;
+    padding:30px 32px 34px;
+  }
+  .quote-card .field{display:flex;flex-direction:column;gap:7px;}
+  .quote-card .field input{
+    font-family:'IBM Plex Mono',monospace;font-size:1rem;color:var(--ink);
+    background:transparent;border:none;border-bottom:2px solid var(--ink);
+    padding:7px 2px;width:100%;
+  }
+  .quote-card .field input::placeholder{color:var(--ink-soft);opacity:0.75;}
+  .quote-card .field input:focus{outline:none;border-bottom-color:var(--rhein-deep);}
+  .quote-card .field input.invalid{border-bottom-color:#c0392b;border-bottom-width:3px;}
+  .form-warning{
+    margin-top:16px;color:#c0392b;font-weight:600;font-size:0.88rem;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .quote-card .field-group{margin-top:26px;}
+  .quote-card .field-group > .f-label{display:block;margin-bottom:12px;}
+  .quote-card textarea{
+    font-family:'IBM Plex Mono',monospace;font-size:0.95rem;color:var(--ink);
+    background:var(--paper);border:2px solid var(--ink);
+    padding:10px 12px;width:100%;resize:vertical;min-height:80px;
+  }
+  .quote-card textarea::placeholder{color:var(--ink-soft);opacity:0.75;}
+  .quote-card textarea:focus{outline:none;border-color:var(--rhein-deep);}
+  #bagagem-qtd-wrap[hidden],#criancas-idades-wrap[hidden]{display:none;}
+  .child-ages-row{display:flex;flex-wrap:wrap;gap:14px 20px;}
+  .child-ages-row .field{width:90px;}
+  .radio-row,.check-grid{display:flex;flex-wrap:wrap;gap:14px 28px;}
+  .check-box{
+    display:inline-flex;align-items:center;gap:10px;cursor:pointer;
+    font-family:'IBM Plex Mono',monospace;font-size:0.92rem;
+  }
+  .check-box input{position:absolute;opacity:0;width:0;height:0;}
+  .check-box .box{
+    width:20px;height:20px;flex:0 0 auto;border:2px solid var(--ink);
+    background:var(--paper);display:flex;align-items:center;justify-content:center;
+  }
+  .check-box input[type="radio"] + .box{border-radius:50%;}
+  .check-box input[type="checkbox"]:checked + .box::after{content:'✕';font-size:0.8rem;font-weight:700;color:var(--rhein-deep);}
+  .check-box input[type="radio"]:checked + .box::after{content:'';width:9px;height:9px;border-radius:50%;background:var(--rhein-deep);}
+  .quote-card .pass-stub{margin-top:28px;}
+  .quote-card .form-note{
+    margin-top:16px;font-size:0.78rem;color:var(--ink-soft);
+    font-family:'IBM Plex Mono',monospace;
+  }
+
+  /* ---------- footer ---------- */
+  footer{padding:36px 0 40px;}
+  footer .wrap{
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;
+    border-top:2px solid var(--ink);padding-top:22px;
+  }
+  footer .contact{font-family:'IBM Plex Mono',monospace;font-size:0.85rem;display:flex;gap:22px;flex-wrap:wrap;}
+  footer .fine-print{
+    font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:var(--ink-soft);
+    text-align:center;margin-top:22px;letter-spacing:0.02em;
+  }
+
+  @media (max-width:560px){
+    section{padding:56px 0;}
+    .stub-cta{margin:0 12px;padding:38px 20px 32px;}
+    .pass{padding:22px 18px 26px;}
+  }
+
+  /* ---------- página /contratacao ---------- */
+  .job-hero{padding:56px 0 24px;}
+  .job-hero h1{font-size:clamp(2.8rem,9vw,5.4rem);line-height:0.92;max-width:900px;}
+  .job-hero h1 .cut{color:var(--rhein);}
+  .job-hero p.lead{margin-top:20px;font-size:1.1rem;color:var(--ink-soft);max-width:560px;font-weight:500;}
+  .job-hero .trust-line{max-width:760px;}
+  .job-grid{
+    margin-top:36px;display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;
+  }
+  .job-block{border:2px solid var(--ink);background:var(--paper);padding:22px 24px 24px;}
+  .job-block h3{
+    font-family:'Big Shoulders Display',sans-serif;font-weight:800;text-transform:uppercase;
+    font-size:1.3rem;line-height:1;margin-bottom:12px;
+  }
+  .job-block ul{list-style:none;display:flex;flex-direction:column;gap:9px;}
+  .job-block li{position:relative;padding-left:22px;font-size:0.95rem;}
+  .job-block li::before{
+    content:'';position:absolute;left:0;top:0.62em;width:10px;height:2px;background:var(--rhein);
+  }
+  .apply-card .f-label,
+  .apply-card legend.f-label{
+    font-family:'IBM Plex Mono',monospace;font-size:0.74rem;font-weight:600;
+    letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-soft);
+  }
+  .apply-card .req{color:var(--rhein-deep);margin-left:3px;}
+  .apply-card .opt{text-transform:none;letter-spacing:0;font-weight:400;margin-left:4px;}
+  .apply-card fieldset{border:none;padding:0;margin:0;min-width:0;}
+  .apply-card legend{padding:0;}
+  .apply-card .pass-fields{margin-top:0;align-items:end;}
+  .radio-col{display:flex;flex-direction:column;gap:12px;}
+  .apply-card .check-box{align-items:flex-start;line-height:1.4;}
+  .apply-card .check-box .box{margin-top:1px;}
+  .apply-card .field-group.invalid > .f-label{color:#c0392b;}
+  .apply-card .field-group.invalid .box{border-color:#c0392b;border-width:3px;}
+  .apply-card .field input[type="file"],
+  .apply-card input[type="file"]{
+    font-family:'IBM Plex Mono',monospace;font-size:0.9rem;color:var(--ink);
+    background:var(--paper);border:2px dashed var(--ink);padding:14px;width:100%;
+  }
+  .apply-card input[type="file"]::file-selector-button{
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:0.78rem;letter-spacing:0.04em;
+    text-transform:uppercase;background:var(--ink);color:var(--paper);border:2px solid var(--ink);
+    padding:8px 14px;margin-right:14px;cursor:pointer;
+  }
+  .apply-card input[type="file"].invalid{border-color:#c0392b;border-width:3px;}
+  .file-note{margin-top:8px;font-family:'IBM Plex Mono',monospace;font-size:0.78rem;color:var(--ink-soft);}
+  .hp-field{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
+  button.stub-btn{cursor:pointer;font:inherit;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:0.82rem;}
+  button.stub-btn:disabled{opacity:0.6;cursor:progress;}
+  .apply-error a{text-decoration:underline;}
+  .apply-success{
+    margin-top:40px;background:var(--paper-deep);border:2px solid var(--ink);
+    max-width:720px;padding:30px 32px 34px;
+  }
+  .apply-success h2{font-size:clamp(2rem,5vw,2.8rem);line-height:0.98;}
+  .apply-success p{margin-top:14px;color:var(--ink-soft);}
+  .apply-success[hidden],.apply-error[hidden],#apply-form[hidden]{display:none;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a href="../" aria-label="Rhein Viagens, página inicial"><img class="logo-img" src="../assets/rhein-wordmark.png" alt="Rhein Viagens"></a>
+    <a class="stub-btn" id="wa-header" href="#">Falar no WhatsApp</a>
+  </div>
+</header>
+
+<main>
+<section class="job-hero hero">
+  <div class="wrap">
+    <span class="eyebrow">Vaga aberta · CDM Viagens</span>
+    <h1 class="display">Agente de <span class="cut">Viagem</span></h1>
+    <p class="lead">Oportunidade para Agente de Viagem em Juiz de Fora. Se você é apaixonado por viagens, tem experiência em vendas ou atendimento ao cliente, essa vaga é para você.</p>
+    <div class="trust-line">
+      <span><strong>Local</strong> Trade Office, Cascatinha, Juiz de Fora - MG</span>
+      <span><strong>Contrato</strong> PJ · 40 horas semanais</span>
+      <span><strong>Remuneração</strong> Salário fixo + comissão</span>
+      <span><strong>Benefício</strong> Vale-transporte</span>
+    </div>
+
+    <div class="job-grid">
+      <div class="job-block">
+        <h3>O que buscamos</h3>
+        <ul>
+          <li>Profissional proativo, com excelente comunicação verbal e escrita</li>
+          <li>Habilidade para organizar e priorizar tarefas</li>
+          <li>Capacidade de gestão do tempo e auto gerenciamento</li>
+          <li>Foco em resultados para garantir as melhores experiências para os clientes</li>
+          <li>Experiência em vendas, extração de diagnóstico e apresentações de propostas</li>
+        </ul>
+      </div>
+      <div class="job-block">
+        <h3>Diferenciais (não eliminatórios)</h3>
+        <ul>
+          <li>Familiaridade com CRM</li>
+          <li>Experiência de viagens e/ou experiência em agência de viagens</li>
+        </ul>
+      </div>
+      <div class="job-block">
+        <h3>Como será seu dia a dia</h3>
+        <ul>
+          <li>Atendimento ao cliente presencial e on-line: fazer o diagnóstico da necessidade de viagem do cliente e apresentar soluções personalizadas</li>
+          <li>Cotação de viagens: pesquisa e precificação dos serviços para a viagem do cliente</li>
+          <li>Suporte ao cliente: guiar e orientar sobre documentação, costumes, cuidados, dicas etc. para garantir uma experiência 100%</li>
+        </ul>
+      </div>
+      <div class="job-block">
+        <h3>Informações adicionais</h3>
+        <ul>
+          <li>Ambiente diverso, ágil, colaborativo</li>
+          <li>Oportunidades definidas de crescimento e ascensão de cargo</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="candidatura">
+  <div class="wrap">
+    <div class="head-block">
+      <span class="eyebrow">Candidatura</span>
+      <h2 class="display">Preencha e anexe seu currículo</h2>
+      <p>Os campos com * são obrigatórios.</p>
+    </div>
+
+    <form class="quote-card apply-card" id="apply-form" novalidate>
+      <div class="pass-fields">
+        <div class="field">
+          <label class="f-label" for="a-nome">Nome completo<span class="req">*</span></label>
+          <input id="a-nome" name="nome" type="text" autocomplete="name" required maxlength="120">
+        </div>
+        <div class="field">
+          <label class="f-label" for="a-email">E-mail<span class="req">*</span></label>
+          <input id="a-email" name="email" type="email" autocomplete="email" required maxlength="160">
+        </div>
+        <div class="field">
+          <label class="f-label" for="a-telefone">Número de telefone / WhatsApp<span class="req">*</span></label>
+          <input id="a-telefone" name="telefone" type="tel" autocomplete="tel" required maxlength="30" placeholder="(00) 00000-0000">
+        </div>
+        <div class="field">
+          <label class="f-label" for="a-cidade">Cidade de residência atual<span class="req">*</span></label>
+          <input id="a-cidade" name="cidade" type="text" autocomplete="address-level2" required maxlength="100">
+        </div>
+      </div>
+
+      <div class="perf"></div>
+
+      <fieldset class="field-group" data-group="modalidade">
+        <legend class="f-label">Qual a modalidade de seu interesse/disponibilidade?<span class="req">*</span></legend>
+        <div class="radio-col">
+          <label class="check-box"><input type="radio" name="modalidade" value="Escritório em Juiz de Fora (presencial)"><span class="box"></span>Escritório em Juiz de Fora (presencial)</label>
+          <label class="check-box"><input type="radio" name="modalidade" value="Home Office (online)"><span class="box"></span>Home Office (online)</label>
+          <label class="check-box"><input type="radio" name="modalidade" value="Híbrido (presencial + online)"><span class="box"></span>Híbrido (presencial + online)</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field-group" data-group="disponibilidade_40h">
+        <legend class="f-label">Você tem disponibilidade para trabalhar 40 horas semanais na Cidadão do Mundo?<span class="req">*</span></legend>
+        <div class="radio-row">
+          <label class="check-box"><input type="radio" name="disponibilidade_40h" value="Sim"><span class="box"></span>Sim</label>
+          <label class="check-box"><input type="radio" name="disponibilidade_40h" value="Não"><span class="box"></span>Não</label>
+        </div>
+      </fieldset>
+
+      <div class="field-group">
+        <div class="field">
+          <label class="f-label" for="a-linkedin">Link do perfil no LinkedIn<span class="opt">(opcional)</span></label>
+          <input id="a-linkedin" name="linkedin" type="url" autocomplete="url" maxlength="200" placeholder="https://www.linkedin.com/in/...">
+        </div>
+      </div>
+
+      <fieldset class="field-group" data-group="experiencia_vendas">
+        <legend class="f-label">Qual a sua experiência em vendas?<span class="req">*</span></legend>
+        <div class="radio-col">
+          <label class="check-box"><input type="radio" name="experiencia_vendas" value="Nenhuma experiência"><span class="box"></span>Nenhuma experiência</label>
+          <label class="check-box"><input type="radio" name="experiencia_vendas" value="Básico (já tive algum contato com vendas, mas sem atuar diretamente)"><span class="box"></span>Básico (já tive algum contato com vendas, mas sem atuar diretamente)</label>
+          <label class="check-box"><input type="radio" name="experiencia_vendas" value="Intermediário (já atuei em vendas com acompanhamento ou suporte)"><span class="box"></span>Intermediário (já atuei em vendas com acompanhamento ou suporte)</label>
+          <label class="check-box"><input type="radio" name="experiencia_vendas" value="Avançado (experiência consolidada em vendas diretas e relacionamento com clientes)"><span class="box"></span>Avançado (experiência consolidada em vendas diretas e relacionamento com clientes)</label>
+          <label class="check-box"><input type="radio" name="experiencia_vendas" value="Especialista (lidero ou já liderei equipes de vendas / desenvolvo estratégias comerciais)"><span class="box"></span>Especialista (lidero ou já liderei equipes de vendas / desenvolvo estratégias comerciais)</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field-group" data-group="experiencia_agencia">
+        <legend class="f-label">Já trabalhou em agência de viagem?<span class="req">*</span></legend>
+        <div class="radio-col">
+          <label class="check-box"><input type="radio" name="experiencia_agencia" value="Não, nenhuma experiência"><span class="box"></span>Não, nenhuma experiência</label>
+          <label class="check-box"><input type="radio" name="experiencia_agencia" value="Básico, apenas contato pontual ou venda informal"><span class="box"></span>Básico, apenas contato pontual ou venda informal</label>
+          <label class="check-box"><input type="radio" name="experiencia_agencia" value="Sim, já tive experiência como agente independente (eugência)"><span class="box"></span>Sim, já tive experiência como agente independente "eugência"</label>
+          <label class="check-box"><input type="radio" name="experiencia_agencia" value="Sim, já trabalhei em agência de viagens tradicional (presencial)"><span class="box"></span>Sim, já trabalhei em agência de viagens tradicional (presencial)</label>
+          <label class="check-box"><input type="radio" name="experiencia_agencia" value="Sim, já trabalhei em agência de viagens online"><span class="box"></span>Sim, já trabalhei em agência de viagens online</label>
+        </div>
+      </fieldset>
+
+      <div class="perf"></div>
+
+      <div class="field-group" data-group="curriculo">
+        <label class="f-label" for="a-curriculo">Anexe seu currículo<span class="req">*</span></label>
+        <input id="a-curriculo" name="curriculo" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+        <p class="file-note">1 arquivo, PDF ou Word, até 10 MB.</p>
+      </div>
+
+      <div class="field-group" data-group="consentimento">
+        <label class="check-box"><input type="checkbox" name="consentimento" value="Sim"><span class="box"></span>Autorizo o uso dos meus dados pessoais e do meu currículo apenas para fins deste processo seletivo.<span class="req">*</span></label>
+      </div>
+
+      <div class="hp-field" aria-hidden="true">
+        <label>Não preencha este campo <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      </div>
+
+      <div class="perf"></div>
+
+      <div class="pass-stub">
+        <div class="barcode" aria-hidden="true"></div>
+        <button type="submit" class="stub-btn" id="apply-send">Enviar candidatura</button>
+      </div>
+      <p class="form-warning" id="apply-warning" role="alert" hidden></p>
+      <p class="form-warning apply-error" id="apply-error" role="alert" hidden>Não foi possível enviar agora. Tente de novo em instantes ou <a id="wa-error" href="#">fale com a gente no WhatsApp</a>.</p>
+      <p class="form-note">Ao enviar, suas informações e o currículo são encaminhados para a equipe responsável pela vaga.</p>
+    </form>
+
+    <div class="apply-success" id="apply-success" role="status" hidden>
+      <h2 class="display">Candidatura enviada</h2>
+      <p>Obrigado por se candidatar. Entraremos em contato se o seu perfil avançar no processo.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="../" aria-label="Rhein Viagens, página inicial"><img class="logo-img" src="../assets/rhein-wordmark.png" alt="Rhein Viagens"></a>
+    <div class="contact">
+      <a id="wa-footer" href="#" rel="noopener">Falar no WhatsApp</a>
+      <a href="https://www.instagram.com/rhein.viagens" target="_blank" rel="noopener">@rhein.viagens</a>
+    </div>
+  </div>
+  <p class="fine-print">© 2026 Rhein Viagens e Turismo</p>
+</footer>
+
+<script>
+  var WA_PHONE = '5527998600269';
+  // Webhook do n8n que recebe a candidatura (multipart/form-data, com o arquivo "curriculo").
+  // O workflow precisa existir e estar ativo antes de publicar esta página.
+  var CONTRATACAO_WEBHOOK_URL = 'https://n8n-n8n.ezixbt.easypanel.host/webhook/rhein-contratacao';
+  var MAX_BYTES = 10 * 1024 * 1024;
+  var ALLOWED_EXT = ['pdf', 'doc', 'docx'];
+
+  function waHref(text) {
+    return 'https://api.whatsapp.com/send?phone=' + WA_PHONE + (text ? '&text=' + encodeURIComponent(text) : '');
+  }
+  var WA_TEXT = 'Olá! Vim pela página da vaga de Agente de Viagem.';
+  ['wa-header', 'wa-footer', 'wa-error'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.href = waHref(WA_TEXT);
+  });
+
+  var form = document.getElementById('apply-form');
+  var sendBtn = document.getElementById('apply-send');
+  var warning = document.getElementById('apply-warning');
+  var errorBox = document.getElementById('apply-error');
+  var successBox = document.getElementById('apply-success');
+  var fileInput = document.getElementById('a-curriculo');
+  var sending = false;
+
+  function fileProblem(file) {
+    if (!file) return 'Anexe seu currículo.';
+    var ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (ALLOWED_EXT.indexOf(ext) < 0) return 'O currículo deve ser PDF ou Word (.doc, .docx).';
+    if (file.size === 0) return 'O arquivo do currículo está vazio.';
+    if (file.size > MAX_BYTES) return 'O currículo passa de 10 MB.';
+    return '';
+  }
+
+  function validUrl(v) {
+    try { var u = new URL(v); return u.protocol === 'http:' || u.protocol === 'https:'; }
+    catch (e) { return false; }
+  }
+
+  function clearInvalid() {
+    form.querySelectorAll('.invalid').forEach(function (el) { el.classList.remove('invalid'); });
+    warning.hidden = true;
+    errorBox.hidden = true;
+  }
+
+  function findInvalid() {
+    var bad = [];
+    var v = function (name) { return (form.elements[name].value || '').trim(); };
+    var digits = v('telefone').replace(/\D/g, '');
+
+    if (v('nome').length < 3) bad.push(form.elements['nome']);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) bad.push(form.elements['email']);
+    if (digits.length < 10 || digits.length > 13) bad.push(form.elements['telefone']);
+    if (!v('cidade')) bad.push(form.elements['cidade']);
+
+    ['modalidade', 'disponibilidade_40h', 'experiencia_vendas', 'experiencia_agencia'].forEach(function (name) {
+      if (!form.querySelector('input[name="' + name + '"]:checked')) {
+        bad.push(form.querySelector('[data-group="' + name + '"]'));
+      }
+    });
+
+    if (v('linkedin') && !validUrl(v('linkedin'))) bad.push(form.elements['linkedin']);
+
+    var problem = fileProblem(fileInput.files[0]);
+    if (problem) { fileInput.classList.add('invalid'); fileInput.dataset.problem = problem; bad.push(fileInput); }
+    else { fileInput.dataset.problem = ''; }
+
+    if (!form.elements['consentimento'].checked) bad.push(form.querySelector('[data-group="consentimento"]'));
+    return bad;
+  }
+
+  form.addEventListener('input', function (e) {
+    if (e.target && e.target.classList) e.target.classList.remove('invalid');
+    var g = e.target && e.target.closest ? e.target.closest('.field-group') : null;
+    if (g) g.classList.remove('invalid');
+  });
+  form.addEventListener('change', function (e) {
+    var g = e.target && e.target.closest ? e.target.closest('.field-group') : null;
+    if (g) g.classList.remove('invalid');
+  });
+
+  function showSuccess() {
+    form.hidden = true;
+    successBox.hidden = false;
+    successBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (sending) return;
+    clearInvalid();
+
+    var bad = findInvalid();
+    if (bad.length) {
+      bad.forEach(function (el) { el.classList.add('invalid'); });
+      warning.textContent = 'Preencha os campos destacados antes de enviar.' + (fileInput.dataset.problem ? ' ' + fileInput.dataset.problem : '');
+      warning.hidden = false;
+      var first = bad[0];
+      var focusable = first.matches && first.matches('input') ? first : first.querySelector('input');
+      if (focusable) focusable.focus();
+      first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    // Campo isca anti-robô: se veio preenchido, finge sucesso e não envia.
+    if (form.elements['website'].value) { showSuccess(); return; }
+
+    sending = true;
+    sendBtn.disabled = true;
+    var originalLabel = sendBtn.textContent;
+    sendBtn.textContent = 'Enviando...';
+
+    var fd = new FormData();
+    ['nome', 'email', 'telefone', 'cidade', 'linkedin'].forEach(function (name) {
+      fd.append(name, (form.elements[name].value || '').trim());
+    });
+    ['modalidade', 'disponibilidade_40h', 'experiencia_vendas', 'experiencia_agencia'].forEach(function (name) {
+      fd.append(name, form.querySelector('input[name="' + name + '"]:checked').value);
+    });
+    fd.append('consentimento', 'Sim');
+    fd.append('origem', 'rheinviagens.tur.br/contratacao');
+    fd.append('enviado_em', new Date().toISOString());
+    fd.append('curriculo', fileInput.files[0], fileInput.files[0].name);
+
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 45000);
+
+    fetch(CONTRATACAO_WEBHOOK_URL, { method: 'POST', body: fd, signal: ctrl.signal })
+      .then(function (res) {
+        if (!res.ok) throw new Error('status ' + res.status);
+        showSuccess();
+      })
+      .catch(function (err) {
+        // Não registra dados do candidato no console, só o tipo de falha.
+        console.error('Falha ao enviar candidatura:', err && (err.name || err.message));
+        errorBox.hidden = false;
+        errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      })
+      .then(function () {
+        clearTimeout(timer);
+        sending = false;
+        sendBtn.disabled = false;
+        sendBtn.textContent = originalLabel;
+      });
+  });
+</script>
+
+</body>
+</html>
