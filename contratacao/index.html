@@ -621,7 +621,7 @@
         <label class="f-label" for="a-video">Vídeo de apresentação<span class="opt">(opcional)</span></label>
         <p class="file-intro">Fique à vontade para se apresentar e contar um pouco mais sobre você. Ficaremos muito felizes em receber o seu vídeo.</p>
         <input id="a-video" name="video" type="file" accept=".mp4,.mov,.m4v,.webm,video/mp4,video/quicktime,video/webm">
-        <p class="file-note">Opcional. MP4, MOV ou WebM, até 50 MB.</p>
+        <p class="file-note">Opcional. MP4, MOV ou WebM, até 200 MB.</p>
       </div>
 
       <div class="field-group" data-group="consentimento">
@@ -668,7 +668,7 @@
   var CONTRATACAO_WEBHOOK_URL = 'https://n8n-n8n.ezixbt.easypanel.host/webhook/rhein-contratacao';
   var MAX_BYTES = 10 * 1024 * 1024;
   var ALLOWED_EXT = ['pdf', 'doc', 'docx'];
-  var MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+  var MAX_VIDEO_BYTES = 200 * 1000 * 1000; // 200 MB (abaixo de 200 MiB, o limite padrão de arquivo do n8n)
   var ALLOWED_VIDEO_EXT = ['mp4', 'mov', 'm4v', 'webm'];
 
   function waHref(text) {
@@ -703,7 +703,7 @@
     var ext = (file.name.split('.').pop() || '').toLowerCase();
     if (ALLOWED_VIDEO_EXT.indexOf(ext) < 0) return 'O vídeo deve ser MP4, MOV ou WebM.';
     if (file.size === 0) return 'O arquivo do vídeo está vazio.';
-    if (file.size > MAX_VIDEO_BYTES) return 'O vídeo passa de 50 MB.';
+    if (file.size > MAX_VIDEO_BYTES) return 'O vídeo passa de 200 MB.';
     return '';
   }
 
@@ -804,7 +804,7 @@
     if (hasVideo) fd.append('video', videoInput.files[0], videoInput.files[0].name);
 
     var ctrl = new AbortController();
-    var timer = setTimeout(function () { ctrl.abort(); }, hasVideo ? 180000 : 45000);
+    var timer = setTimeout(function () { ctrl.abort(); }, hasVideo ? 600000 : 45000);
 
     fetch(CONTRATACAO_WEBHOOK_URL, { method: 'POST', body: fd, signal: ctrl.signal })
       .then(function (res) {
