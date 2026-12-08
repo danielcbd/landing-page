@@ -551,15 +551,6 @@
 
       <div class="perf"></div>
 
-      <fieldset class="field-group" data-group="modalidade">
-        <legend class="f-label">Qual a modalidade de seu interesse/disponibilidade?<span class="req">*</span></legend>
-        <div class="radio-col">
-          <label class="check-box"><input type="radio" name="modalidade" value="Escritório em Juiz de Fora (presencial)"><span class="box"></span>Escritório em Juiz de Fora (presencial)</label>
-          <label class="check-box"><input type="radio" name="modalidade" value="Home Office (online)"><span class="box"></span>Home Office (online)</label>
-          <label class="check-box"><input type="radio" name="modalidade" value="Híbrido (presencial + online)"><span class="box"></span>Híbrido (presencial + online)</label>
-        </div>
-      </fieldset>
-
       <fieldset class="field-group" data-group="disponibilidade_40h">
         <legend class="f-label">Você tem disponibilidade para trabalhar 40 horas semanais na Cidadão do Mundo?<span class="req">*</span></legend>
         <div class="radio-row">
@@ -698,7 +689,7 @@
     if (digits.length < 10 || digits.length > 13) bad.push(form.elements['telefone']);
     if (!v('cidade')) bad.push(form.elements['cidade']);
 
-    ['modalidade', 'disponibilidade_40h', 'experiencia_vendas', 'experiencia_agencia'].forEach(function (name) {
+    ['disponibilidade_40h', 'experiencia_vendas', 'experiencia_agencia'].forEach(function (name) {
       if (!form.querySelector('input[name="' + name + '"]:checked')) {
         bad.push(form.querySelector('[data-group="' + name + '"]'));
       }
@@ -759,7 +750,7 @@
     ['nome', 'email', 'telefone', 'cidade', 'linkedin'].forEach(function (name) {
       fd.append(name, (form.elements[name].value || '').trim());
     });
-    ['modalidade', 'disponibilidade_40h', 'experiencia_vendas', 'experiencia_agencia'].forEach(function (name) {
+    ['disponibilidade_40h', 'experiencia_vendas', 'experiencia_agencia'].forEach(function (name) {
       fd.append(name, form.querySelector('input[name="' + name + '"]:checked').value);
     });
     fd.append('consentimento', 'Sim');
