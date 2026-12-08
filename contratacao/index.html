@@ -412,7 +412,10 @@
   .job-hero .trust-line{max-width:760px;}
   .job-grid{
     margin-top:36px;display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;
+    grid-template-columns:1fr;gap:24px;
+  }
+  @media (min-width:720px){
+    .job-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
   }
   .job-block{border:2px solid var(--ink);background:var(--paper);padding:22px 24px 24px;}
   .job-block h3{
@@ -463,6 +466,21 @@
   .apply-success h2{font-size:clamp(2rem,5vw,2.8rem);line-height:0.98;}
   .apply-success p{margin-top:14px;color:var(--ink-soft);}
   .apply-success[hidden],.apply-error[hidden],#apply-form[hidden]{display:none;}
+
+  @media (max-width:560px){
+    .job-hero{padding:40px 0 16px;}
+    .apply-card{padding:24px 18px 28px;margin-left:-10px;margin-right:-10px;}
+    .apply-card .perf::before{left:-26px;}
+    .apply-card .perf::after{right:-26px;}
+    .apply-card .check-box{font-size:0.88rem;padding:5px 0;}
+    .apply-card .check-box .box{width:22px;height:22px;}
+    .radio-col{gap:4px;}
+    .apply-card input[type="file"]{font-size:0.8rem;padding:10px;}
+    .apply-card input[type="file"]::file-selector-button{padding:8px 10px;margin-right:10px;font-size:0.72rem;}
+    .apply-card .pass-stub{flex-direction:column-reverse;align-items:stretch;gap:18px;}
+    .apply-card .pass-stub .stub-btn{width:100%;justify-content:center;}
+    .apply-success{padding:24px 18px 28px;margin-left:-10px;margin-right:-10px;}
+  }
 </style>
 </head>
 <body>
@@ -533,19 +551,19 @@
     <form class="quote-card apply-card" id="apply-form" novalidate>
       <div class="pass-fields">
         <div class="field">
-          <label class="f-label" for="a-nome">Nome completo<span class="req">*</span></label>
+          <label class="f-label" for="a-nome">Nome completo&#8288;<span class="req">*</span></label>
           <input id="a-nome" name="nome" type="text" autocomplete="name" required maxlength="120">
         </div>
         <div class="field">
-          <label class="f-label" for="a-email">E-mail<span class="req">*</span></label>
+          <label class="f-label" for="a-email">E-mail&#8288;<span class="req">*</span></label>
           <input id="a-email" name="email" type="email" autocomplete="email" required maxlength="160">
         </div>
         <div class="field">
-          <label class="f-label" for="a-telefone">Número de telefone / WhatsApp<span class="req">*</span></label>
+          <label class="f-label" for="a-telefone">Número de telefone / WhatsApp&#8288;<span class="req">*</span></label>
           <input id="a-telefone" name="telefone" type="tel" autocomplete="tel" required maxlength="30" placeholder="(00) 00000-0000">
         </div>
         <div class="field">
-          <label class="f-label" for="a-cidade">Cidade de residência atual<span class="req">*</span></label>
+          <label class="f-label" for="a-cidade">Cidade de residência atual&#8288;<span class="req">*</span></label>
           <input id="a-cidade" name="cidade" type="text" autocomplete="address-level2" required maxlength="100">
         </div>
       </div>
@@ -553,7 +571,7 @@
       <div class="perf"></div>
 
       <fieldset class="field-group" data-group="disponibilidade_40h">
-        <legend class="f-label">Você tem disponibilidade para trabalhar 40 horas semanais na Rhein Viagens?<span class="req">*</span></legend>
+        <legend class="f-label">Você tem disponibilidade para trabalhar 40 horas semanais na Rhein Viagens?&#8288;<span class="req">*</span></legend>
         <div class="radio-row">
           <label class="check-box"><input type="radio" name="disponibilidade_40h" value="Sim"><span class="box"></span>Sim</label>
           <label class="check-box"><input type="radio" name="disponibilidade_40h" value="Não"><span class="box"></span>Não</label>
@@ -568,7 +586,7 @@
       </div>
 
       <fieldset class="field-group" data-group="experiencia_vendas">
-        <legend class="f-label">Qual a sua experiência em vendas?<span class="req">*</span></legend>
+        <legend class="f-label">Qual a sua experiência em vendas?&#8288;<span class="req">*</span></legend>
         <div class="radio-col">
           <label class="check-box"><input type="radio" name="experiencia_vendas" value="Nenhuma experiência"><span class="box"></span>Nenhuma experiência</label>
           <label class="check-box"><input type="radio" name="experiencia_vendas" value="Básico (já tive algum contato com vendas, mas sem atuar diretamente)"><span class="box"></span>Básico (já tive algum contato com vendas, mas sem atuar diretamente)</label>
@@ -579,7 +597,7 @@
       </fieldset>
 
       <fieldset class="field-group" data-group="experiencia_agencia">
-        <legend class="f-label">Já trabalhou em agência de viagem?<span class="req">*</span></legend>
+        <legend class="f-label">Já trabalhou em agência de viagem?&#8288;<span class="req">*</span></legend>
         <div class="radio-col">
           <label class="check-box"><input type="radio" name="experiencia_agencia" value="Não, nenhuma experiência"><span class="box"></span>Não, nenhuma experiência</label>
           <label class="check-box"><input type="radio" name="experiencia_agencia" value="Básico, apenas contato pontual ou venda informal"><span class="box"></span>Básico, apenas contato pontual ou venda informal</label>
@@ -592,7 +610,7 @@
       <div class="perf"></div>
 
       <div class="field-group" data-group="curriculo">
-        <label class="f-label" for="a-curriculo">Anexe seu currículo<span class="req">*</span></label>
+        <label class="f-label" for="a-curriculo">Anexe seu currículo&#8288;<span class="req">*</span></label>
         <input id="a-curriculo" name="curriculo" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
         <p class="file-note">1 arquivo, PDF ou Word, até 10 MB.</p>
       </div>
@@ -605,7 +623,7 @@
       </div>
 
       <div class="field-group" data-group="consentimento">
-        <label class="check-box"><input type="checkbox" name="consentimento" value="Sim"><span class="box"></span>Autorizo o uso dos meus dados pessoais, do meu currículo e do vídeo de apresentação (se eu enviar) apenas para fins deste processo seletivo.<span class="req">*</span></label>
+        <label class="check-box"><input type="checkbox" name="consentimento" value="Sim"><span class="box"></span><span class="check-text">Autorizo o uso dos meus dados pessoais, do meu currículo e do vídeo de apresentação (se eu enviar) apenas para fins deste processo seletivo.&#8288;<span class="req">*</span></span></label>
       </div>
 
       <div class="hp-field" aria-hidden="true">
