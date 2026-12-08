@@ -597,8 +597,14 @@
         <p class="file-note">1 arquivo, PDF ou Word, até 10 MB.</p>
       </div>
 
+      <div class="field-group" data-group="video">
+        <label class="f-label" for="a-video">Vídeo de apresentação<span class="opt">(opcional)</span></label>
+        <input id="a-video" name="video" type="file" accept=".mp4,.mov,.m4v,.webm,video/mp4,video/quicktime,video/webm">
+        <p class="file-note">Opcional. MP4, MOV ou WebM, até 50 MB.</p>
+      </div>
+
       <div class="field-group" data-group="consentimento">
-        <label class="check-box"><input type="checkbox" name="consentimento" value="Sim"><span class="box"></span>Autorizo o uso dos meus dados pessoais e do meu currículo apenas para fins deste processo seletivo.<span class="req">*</span></label>
+        <label class="check-box"><input type="checkbox" name="consentimento" value="Sim"><span class="box"></span>Autorizo o uso dos meus dados pessoais, do meu currículo e do vídeo de apresentação (se eu enviar) apenas para fins deste processo seletivo.<span class="req">*</span></label>
       </div>
 
       <div class="hp-field" aria-hidden="true">
@@ -642,6 +648,8 @@
   var CONTRATACAO_WEBHOOK_URL = 'https://n8n-n8n.ezixbt.easypanel.host/webhook/rhein-contratacao';
   var MAX_BYTES = 10 * 1024 * 1024;
   var ALLOWED_EXT = ['pdf', 'doc', 'docx'];
+  var MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+  var ALLOWED_VIDEO_EXT = ['mp4', 'mov', 'm4v', 'webm'];
 
   function waHref(text) {
     return 'https://api.whatsapp.com/send?phone=' + WA_PHONE + (text ? '&text=' + encodeURIComponent(text) : '');
@@ -658,6 +666,7 @@
   var errorBox = document.getElementById('apply-error');
   var successBox = document.getElementById('apply-success');
   var fileInput = document.getElementById('a-curriculo');
+  var videoInput = document.getElementById('a-video');
   var sending = false;
 
   function fileProblem(file) {
@@ -666,6 +675,15 @@
     if (ALLOWED_EXT.indexOf(ext) < 0) return 'O currículo deve ser PDF ou Word (.doc, .docx).';
     if (file.size === 0) return 'O arquivo do currículo está vazio.';
     if (file.size > MAX_BYTES) return 'O currículo passa de 10 MB.';
+    return '';
+  }
+
+  function videoProblem(file) {
+    if (!file) return '';
+    var ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (ALLOWED_VIDEO_EXT.indexOf(ext) < 0) return 'O vídeo deve ser MP4, MOV ou WebM.';
+    if (file.size === 0) return 'O arquivo do vídeo está vazio.';
+    if (file.size > MAX_VIDEO_BYTES) return 'O vídeo passa de 50 MB.';
     return '';
   }
 
@@ -702,6 +720,10 @@
     if (problem) { fileInput.classList.add('invalid'); fileInput.dataset.problem = problem; bad.push(fileInput); }
     else { fileInput.dataset.problem = ''; }
 
+    var vproblem = videoProblem(videoInput.files[0]);
+    if (vproblem) { videoInput.classList.add('invalid'); videoInput.dataset.problem = vproblem; bad.push(videoInput); }
+    else { videoInput.dataset.problem = ''; }
+
     if (!form.elements['consentimento'].checked) bad.push(form.querySelector('[data-group="consentimento"]'));
     return bad;
   }
@@ -730,7 +752,7 @@
     var bad = findInvalid();
     if (bad.length) {
       bad.forEach(function (el) { el.classList.add('invalid'); });
-      warning.textContent = 'Preencha os campos destacados antes de enviar.' + (fileInput.dataset.problem ? ' ' + fileInput.dataset.problem : '');
+      warning.textContent = 'Preencha os campos destacados antes de enviar.' + (fileInput.dataset.problem ? ' ' + fileInput.dataset.problem : '') + (videoInput.dataset.problem ? ' ' + videoInput.dataset.problem : '');
       warning.hidden = false;
       var first = bad[0];
       var focusable = first.matches && first.matches('input') ? first : first.querySelector('input');
@@ -745,7 +767,8 @@
     sending = true;
     sendBtn.disabled = true;
     var originalLabel = sendBtn.textContent;
-    sendBtn.textContent = 'Enviando...';
+    var hasVideo = !!videoInput.files[0];
+    sendBtn.textContent = hasVideo ? 'Enviando (pode levar alguns minutos)...' : 'Enviando...';
 
     var fd = new FormData();
     ['nome', 'email', 'telefone', 'cidade', 'linkedin'].forEach(function (name) {
@@ -758,9 +781,10 @@
     fd.append('origem', 'rheinviagens.tur.br/contratacao');
     fd.append('enviado_em', new Date().toISOString());
     fd.append('curriculo', fileInput.files[0], fileInput.files[0].name);
+    if (hasVideo) fd.append('video', videoInput.files[0], videoInput.files[0].name);
 
     var ctrl = new AbortController();
-    var timer = setTimeout(function () { ctrl.abort(); }, 45000);
+    var timer = setTimeout(function () { ctrl.abort(); }, hasVideo ? 180000 : 45000);
 
     fetch(CONTRATACAO_WEBHOOK_URL, { method: 'POST', body: fd, signal: ctrl.signal })
       .then(function (res) {
