@@ -149,7 +149,7 @@ function proj(){
     let net=0;its.forEach(l=>{t[l.tipo]+=l.valor;net+=TIPOS[l.tipo][2]*l.valor});out.push({k,d:new Date(d),its,t,net:Math.round(net*100)/100,saldo:0})}
   const a=Math.max(0,out.findIndex(x=>x.k===S.dataIni));let sb=S.ini;
   for(let i=a;i<out.length;i++){sb=Math.round((sb+out[i].net)*100)/100;out[i].saldo=sb}
-  sb=S.ini;for(let i=a-1;i>=0;i--){out[i].saldo=sb;sb=Math.round((sb-out[i].net)*100)/100}
+  let z=0;for(let i=0;i<a;i++){z=Math.round((z+out[i].net)*100)/100;out[i].saldo=z}
   return cache=out}
 function inv(){cache=null;save()}
 function meses(){const m=[];proj().forEach(x=>{const c=x.k.slice(0,7);if(!m.includes(c))m.push(c)});return m}
@@ -204,7 +204,7 @@ function render(){
     hd.innerHTML='<div class="top"><h1>menu</h1></div>';
     main.innerHTML=`<div class="wrap"><div class="sec">Cartões de crédito</div><div class="blk"><div id="cl"></div></div>
     <div class="blk" style="padding-bottom:14px"><label>Banco</label><div class="sel hasic"><span class="si" id="cbi"></span>${bancoSel('cb','nubank')}<span class="cv">${I('down',16)}</span></div><label>Nome do cartão (opcional)</label><input id="cn" placeholder="Ex.: Nubank Ultravioleta"><div style="display:flex;gap:10px"><div style="flex:1"><label>Fecha no dia</label><input id="cf" type="number" min="1" max="31" inputmode="numeric" placeholder="5"></div><div style="flex:1"><label>Vence no dia</label><input id="cv" type="number" min="1" max="31" inputmode="numeric" placeholder="12"></div></div><button class="btn" id="cs">Adicionar cartão</button></div>
-    <div class="sec">Configurar</div><div class="blk" style="padding-bottom:14px"><label>Saldo inicial (R$)</label><input id="a1" type="number" step="0.01" inputmode="decimal" value="${S.ini}"><label>Data do saldo inicial</label><input id="a2" type="date" value="${S.dataIni}"><p class="mut" style="margin:6px 0 0">O saldo inicial vale no começo desta data. Os dias anteriores mostram o saldo calculado para trás, a partir dos lançamentos deles.</p><label>Limite do amarelo (saldo abaixo disso fica amarelo)</label><input id="a3" type="number" step="1" inputmode="decimal" value="${S.limite}"><button class="btn" id="sv">Salvar</button></div>
+    <div class="sec">Configurar</div><div class="blk" style="padding-bottom:14px"><label>Saldo inicial (R$)</label><input id="a1" type="number" step="0.01" inputmode="decimal" value="${S.ini}"><label>Data do saldo inicial</label><input id="a2" type="date" value="${S.dataIni}"><p class="mut" style="margin:6px 0 0">O saldo inicial vale a partir desta data. Nos dias anteriores, o saldo começa em R$ 0,00 e soma só os lançamentos deles.</p><label>Limite do amarelo (saldo abaixo disso fica amarelo)</label><input id="a3" type="number" step="1" inputmode="decimal" value="${S.limite}"><button class="btn" id="sv">Salvar</button></div>
     <div class="sec">Backup</div><div class="blk" style="padding-bottom:14px"><p class="mut">Seus dados ficam só neste aparelho. ${S.ultimoBackup?'Último backup: '+br(S.ultimoBackup)+'.':'Você ainda não fez backup.'}</p><button class="btn" id="ex">Salvar backup (Drive, e-mail...)</button><p class="mut">Abre o menu de compartilhar do celular. Escolha "Drive" para guardar na nuvem.</p><button class="btn s" id="im">Restaurar de um arquivo</button><input id="fi" type="file" accept=".json,application/json" hidden><button class="btn r" id="ap">Apagar tudo</button></div></div>`;
     cartoesUI();
     $('#sv').onclick=()=>{S.ini=+$('#a1').value||0;S.dataIni=$('#a2').value||hoje();S.limite=+$('#a3').value||0;inv();render();toast('Salvo')};
