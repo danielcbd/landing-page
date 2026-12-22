@@ -91,6 +91,12 @@ input:focus,select.f:focus{outline:0;border-color:#5a6070}
 .vz{display:flex;flex-direction:column;align-items:center;gap:22px;margin:16vh 20px 0;text-align:center;color:var(--mut);font-size:17px;line-height:1.5}.vz button{width:116px;height:116px;border-radius:50%;border:2px solid #2a2e35;background:none;color:var(--mut);display:flex;align-items:center;justify-content:center}.vz button:active{background:#ffffff0d}
 .swr{display:flex;justify-content:center;margin:12px 0 2px}.swr button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:center;transition:transform .25s var(--ease),background .15s}.swr button.r{transform:rotate(180deg)}.swr button:active{background:#ffffff14}
 .addb{display:block;width:100%;margin:12px 0 0;padding:15px;border:1px dashed #ffffff30;border-radius:14px;background:transparent;color:var(--tx);font:inherit;font-weight:700;font-size:16px;text-align:center}.addb:active{background:#ffffff0d}
+.tpb{display:flex;gap:6px;align-items:center;margin:2px 0 12px}.tpb .ib:disabled{opacity:.3}.tpc{display:flex;gap:10px;margin:0 0 12px}.tpc>div{flex:1}.tpc input{margin:0}
+.tsg{display:flex;gap:6px;margin:0 0 16px}.tsg button{flex:1;height:38px;border-radius:19px;border:1px solid var(--line);background:transparent;color:var(--mut);font:inherit;font-weight:600;font-size:14px}.tsg button.on{background:#ff7a3d1f;border-color:#ff7a3d66;color:var(--tx)}
+.ttot{display:flex;justify-content:space-between;align-items:baseline;padding:4px 2px 2px}.ttot span{color:var(--mut);font-size:15px}.ttot b{font-size:28px;letter-spacing:-.4px}
+.tgr{padding:16px 2px 14px;border-top:1px solid var(--line);cursor:pointer}.tgr .a{display:flex;justify-content:space-between;gap:12px;font-size:17px;font-weight:700}.tgr .n{display:flex;align-items:center;gap:10px;min-width:0}.tgr .n i{width:12px;height:12px;border-radius:50%;flex:none}
+.tgr .bar{height:6px;border-radius:3px;background:#ffffff12;margin:10px 0 8px;overflow:hidden}.tgr .bar b{display:block;height:100%;border-radius:3px}.tgr .b{display:flex;justify-content:space-between;color:var(--mut);font-size:13px}
+.tgi{margin-top:10px;border-radius:12px;background:#ffffff08;padding:4px 12px}.ti{display:flex;gap:10px;padding:9px 0;font-size:14px;border-top:1px solid var(--line)}.ti:first-child{border-top:0}.ti .d{color:var(--mut);width:40px;flex:none}.ti .t{flex:1;min-width:0;overflow-wrap:anywhere}.ti small{display:block;color:var(--mut);font-size:12px}
 .stp{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px}.stp .sb{width:48px;height:48px;border-radius:10px;border:0;background:var(--sf);color:var(--tx);font-size:26px;font-weight:500;line-height:1;touch-action:manipulation;user-select:none;-webkit-user-select:none}.stp .sb:active{background:#ffffff1f}.stp .sb:disabled{opacity:.3}.stp .sv{flex:1;text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0}.stp .sv b{font-size:20px}.stp .sv span{font-size:13px;color:var(--mut)}.sel{position:relative}.sel select{appearance:none;-webkit-appearance:none;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--tx);font-size:16px;font-family:inherit;padding:12px 38px 12px 14px}
 .sel.hasic select{padding-left:46px}.sel .si{position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none}.sel .cv{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none}
 input[type=date]{min-height:46px;-webkit-appearance:none;appearance:none}
@@ -232,6 +238,30 @@ function tagEditor(box,t,onDone,onCancel){
     const dup=(S.tags||[]).some(x=>x!==t&&x.nome.toLowerCase()===n.toLowerCase());
     if(!n||dup){box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');toast(dup?'Já existe uma tag com esse nome':'Informe o nome da tag');return}
     if(t){t.nome=n;t.cor=corOk(cor);onDone(t)}else onDone({id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome:n,cor:corOk(cor)})}}
+let tagPer={m:hoje().slice(0,7),cust:false,de:'',ate:''},tagModo='gasto',tagOpen={};
+function tagRange(){if(tagPer.cust){const de=tagPer.de||'0000-00-00',ate=tagPer.ate||'9999-99-99';return de<=ate?[de,ate]:[ate,de]}return [tagPer.m+'-01',tagPer.m+'-31']}
+function tagItens(de,ate,modo){const out=[];proj().forEach(x=>{if(x.k<de||x.k>ate)return;x.its.forEach(l=>{
+  if(l.fatura){if(modo==='gasto')l.itens.forEach(i=>out.push({k:x.k,desc:i.desc,valor:i.valor,tags:i.tags||[],via:l.cartao}));return}
+  if(modo==='gasto'?(l.tipo==='saida'||l.tipo==='diario'):l.tipo===(modo==='entrada'?'entrada':'economia'))out.push({k:x.k,desc:l.desc,valor:l.valor,tags:l.tags||[],via:contaNome(l.contaId)})})});return out}
+function tagsRel(){
+  const box=$('#trp');if(!box)return;const ms=meses(),r2=v=>Math.round(v*100)/100,[de,ate]=tagRange();
+  if(!tagPer.cust&&!ms.includes(tagPer.m))tagPer.m=ms.includes(hoje().slice(0,7))?hoje().slice(0,7):ms[0];
+  const its=tagItens(de,ate,tagModo),tot=r2(its.reduce((a,i)=>a+i.valor,0)),g={},sem={id:'',nome:'Sem tag',cor:'#6b7280',sum:0,its:[]};
+  its.forEach(i=>{const ts=i.tags.map(tagById).filter(Boolean);if(!ts.length){sem.sum=r2(sem.sum+i.valor);sem.its.push(i)}
+    ts.forEach(t=>{const e=g[t.id]=g[t.id]||{id:t.id,nome:t.nome,cor:corOk(t.cor),sum:0,its:[]};e.sum=r2(e.sum+i.valor);e.its.push(i)})});
+  const rows=Object.values(g).sort((a,b)=>b.sum-a.sum);if(sem.its.length)rows.push(sem);const mx=Math.max(1,...rows.map(r=>r.sum));
+  const i0=ms.indexOf(tagPer.m),nome={gasto:'gastos',entrada:'entradas',economia:'economias'}[tagModo],verbo={gasto:'Gasto',entrada:'Recebido',economia:'Guardado'}[tagModo];
+  const per=tagPer.cust?`<div class="tpc"><div><label>De</label><input type="date" id="tpd" value="${tagPer.de}"></div><div><label>Até</label><input type="date" id="tpa" value="${tagPer.ate}"></div></div>`:'';
+  box.innerHTML=`<div class="tpb"><button class="ib" id="tpp" aria-label="mês anterior"${!tagPer.cust&&i0<=0?' disabled':''}>${I('left',20)}</button><div class="sel" style="flex:1;margin:0"><select id="tps">${ms.map(m=>`<option value="${m}"${!tagPer.cust&&m===tagPer.m?' selected':''}>${MESL[+m.slice(5)-1]} de ${m.slice(0,4)}</option>`).join('')}<option value="*"${tagPer.cust?' selected':''}>Período personalizado</option></select><span class="cv">${I('down',16)}</span></div><button class="ib" id="tpn" aria-label="próximo mês"${!tagPer.cust&&i0>=ms.length-1?' disabled':''}>${I('right',20)}</button></div>${per}
+  <div class="tsg">${[['gasto','gastos'],['entrada','entradas'],['economia','economias']].map(([v,n])=>`<button data-tm="${v}"${v===tagModo?' class="on"':''}>${n}</button>`).join('')}</div>
+  <div class="ttot"><span>${verbo} no período</span><b>${R(tot)}</b></div><div class="mut" style="padding:0 2px 10px">${its.length} lançamento(s)${rows.some(r=>r.id)&&its.some(i=>i.tags.filter(t=>tagById(t)).length>1)?' · um lançamento com duas tags entra nas duas, então a soma das tags pode passar do total':''}</div>
+  ${rows.length?rows.map(r=>`<div class="tgr" data-t="${r.id}"><div class="a"><span class="n"><i style="background:${r.cor}"></i>${esc(r.nome)}</span><span class="v">${R(r.sum)}</span></div><div class="bar"><b style="width:${Math.max(2,Math.round(r.sum/mx*100))}%;background:${r.cor}"></b></div><div class="b"><span>${r.its.length} lançamento(s)</span><span>${tot?Math.round(r.sum/tot*100):0}% do total</span></div>${tagOpen[r.id||'_']?`<div class="tgi">${r.its.slice().sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0).map(i=>`<div class="ti"><span class="d">${i.k.slice(8)}/${i.k.slice(5,7)}</span><span class="t">${esc(i.desc)}${i.via?`<small>${esc(i.via)}</small>`:''}</span><span>${R(i.valor)}</span></div>`).join('')}</div>`:''}</div>`).join(''):`<div class="vz" style="padding:30px 0"><div>nenhum lançamento de ${nome} neste período.</div></div>`}`;
+  const go=m=>{tagPer.cust=false;tagPer.m=m;tagsRel()};
+  $('#tpp').onclick=()=>{if(i0>0)go(ms[i0-1])};$('#tpn').onclick=()=>{if(i0<ms.length-1)go(ms[i0+1])};
+  $('#tps').onchange=e=>{if(e.target.value==='*'){tagPer.cust=true;if(!tagPer.de){tagPer.de=tagPer.m+'-01';tagPer.ate=tagPer.m+'-'+String(dim(+tagPer.m.slice(0,4),+tagPer.m.slice(5)-1)).padStart(2,'0')}tagsRel()}else go(e.target.value)};
+  if(tagPer.cust){$('#tpd').onchange=e=>{tagPer.de=e.target.value;tagsRel()};$('#tpa').onchange=e=>{tagPer.ate=e.target.value;tagsRel()}}
+  box.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{tagModo=b.dataset.tm;tagsRel()});
+  box.querySelectorAll('.tgr').forEach(e=>e.onclick=()=>{const k=e.dataset.t||'_';tagOpen[k]=!tagOpen[k];tagsRel()})}
 function tagsUI(){
   if(!$('#tgl'))return;
   const box=$('#tgl'),ed=$('#tge'),usos=id=>S.lancs.filter(l=>(l.tags||[]).includes(id)).length+S.compras.filter(c=>(c.tags||[]).includes(id)).length;
@@ -393,8 +423,8 @@ function render(){
     main.querySelectorAll('.lr').forEach(e=>e.onclick=()=>e.dataset.tid?form(null,null,null,S.transf.find(z=>z.id==e.dataset.tid)):e.dataset.cid?form(null,null,S.compras.find(z=>z.id==e.dataset.cid)):form(null,S.lancs.find(z=>z.id==e.dataset.id)))}
   if(view==='tags'){
     hd.innerHTML='<div class="top"><h1>tags</h1></div>';
-    main.innerHTML=`<div class="wrap"><div class="blk"><div id="tgl"></div><div id="tge" style="display:none;padding-bottom:12px"></div></div><button class="addb" id="tgn">+ Adicionar uma nova tag</button><p class="mut" style="padding:14px 4px">Use as tags nos lançamentos para separar gastos por assunto (por exemplo, Saúde ou Viagem).</p></div>`;
-    tagsUI();return}
+    main.innerHTML='<div class="wrap"><div id="trp"></div><div class="sec">Suas tags</div><div class="blk"><div id="tgl"></div><div id="tge" style="display:none;padding-bottom:12px"></div></div><button class="addb" id="tgn">+ Adicionar uma nova tag</button></div>';
+    tagsRel();tagsUI();return}
   if(view==='menu'){
     hd.innerHTML='<div class="top"><h1>menu</h1></div>';
     main.innerHTML=`<div class="wrap"><div class="sec">Contas</div><div class="blk"><div id="al"></div></div>
