@@ -137,12 +137,18 @@ function proj(){
   norm();if(cache)return cache;
   const fat={};
   S.compras.forEach(c=>parcelas(c).forEach(p=>{const f=(fat[p.k]=fat[p.k]||{});(f[c.cartaoId]=f[c.cartaoId]||[]).push({desc:c.desc,valor:p.valor,n:p.n,de:p.de})}));
-  const ini=pd(S.dataIni),fim=new Date(ini.getFullYear(),ini.getMonth()+24,0),out=[];let saldo=S.ini;
-  for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+1)){
+  const ini=pd(S.dataIni),fim=new Date(ini.getFullYear(),ini.getMonth()+24,0),out=[];
+  let first=new Date(ini.getFullYear(),ini.getMonth()-12,1);
+  const early=[...S.lancs.map(l=>l.data),...S.compras.map(c=>c.data)].sort()[0];
+  if(early){const e=pd(early),f=new Date(e.getFullYear(),e.getMonth(),1);if(f<first)first=f}
+  for(let d=new Date(first);d<=fim;d.setDate(d.getDate()+1)){
     const k=iso(d),its=S.lancs.filter(l=>ocorre(l,k)),t={entrada:0,saida:0,diario:0,economia:0};
     Object.entries(fat[k]||{}).forEach(([cid,itens])=>{const card=S.cartoes.find(z=>z.id==cid);if(!card)return;
       const tot=Math.round(itens.reduce((a,i)=>a+i.valor*100,0))/100;its.push({id:'fat-'+k+'-'+cid,desc:'Fatura '+card.nome,valor:tot,tipo:'saida',rec:'nenhuma',fatura:true,banco:card.banco,itens})});
-    let net=0;its.forEach(l=>{t[l.tipo]+=l.valor;net+=TIPOS[l.tipo][2]*l.valor});saldo=Math.round((saldo+net)*100)/100;out.push({k,d:new Date(d),its,t,net,saldo})}
+    let net=0;its.forEach(l=>{t[l.tipo]+=l.valor;net+=TIPOS[l.tipo][2]*l.valor});out.push({k,d:new Date(d),its,t,net:Math.round(net*100)/100,saldo:0})}
+  const a=Math.max(0,out.findIndex(x=>x.k===S.dataIni));let sb=S.ini;
+  for(let i=a;i<out.length;i++){sb=Math.round((sb+out[i].net)*100)/100;out[i].saldo=sb}
+  sb=S.ini;for(let i=a-1;i>=0;i--){out[i].saldo=sb;sb=Math.round((sb-out[i].net)*100)/100}
   return cache=out}
 function inv(){cache=null;save()}
 function meses(){const m=[];proj().forEach(x=>{const c=x.k.slice(0,7);if(!m.includes(c))m.push(c)});return m}
@@ -183,7 +189,7 @@ function render(){
   }
   if(view==='totais'){
     hd.innerHTML='<div class="top"><h1>totais</h1></div>';const P=proj();
-    main.innerHTML='<div class="wrap">'+ms.slice(0,13).map(m=>{const xs=P.filter(x=>x.k.startsWith(m)),t={entrada:0,saida:0,diario:0,economia:0};xs.forEach(x=>x.its.forEach(l=>t[l.tipo]+=l.valor));
+    main.innerHTML='<div class="wrap">'+ms.slice(Math.max(0,ms.indexOf(hoje().slice(0,7))-3)).slice(0,13).map(m=>{const xs=P.filter(x=>x.k.startsWith(m)),t={entrada:0,saida:0,diario:0,economia:0};xs.forEach(x=>x.its.forEach(l=>t[l.tipo]+=l.valor));
       const fim=xs[xs.length-1].saldo,min=Math.min(...xs.map(x=>x.saldo)),c=v=>v<0?'neg':v<S.limite?'amb':'pos';
       return `<div class="sec">${mlabel(m)}</div><div class="blk">${Object.entries(TIPOS).map(([k,v])=>`<div class="tot"><span style="display:flex;gap:10px;align-items:center">${ico(k,!t[k])}${v[0]}</span><span>${R(t[k])}</span></div>`).join('')}<div class="tot"><span>Menor saldo</span><span class="${c(min)}">${R(min)}</span></div><div class="tot"><span>Saldo no fim do mês</span><b class="${c(fim)}">${R(fim)}</b></div></div>`}).join('')+'</div>'}
   if(view==='lanc'){
@@ -197,7 +203,7 @@ function render(){
     hd.innerHTML='<div class="top"><h1>menu</h1></div>';
     main.innerHTML=`<div class="wrap"><div class="sec">Cartões de crédito</div><div class="blk"><div id="cl"></div></div>
     <div class="blk" style="padding-bottom:14px"><label>Banco</label><div class="sel hasic"><span class="si" id="cbi"></span>${bancoSel('cb','nubank')}<span class="cv">${I('down',16)}</span></div><label>Nome do cartão (opcional)</label><input id="cn" placeholder="Ex.: Nubank Ultravioleta"><div style="display:flex;gap:10px"><div style="flex:1"><label>Fecha no dia</label><input id="cf" type="number" min="1" max="31" inputmode="numeric" placeholder="5"></div><div style="flex:1"><label>Vence no dia</label><input id="cv" type="number" min="1" max="31" inputmode="numeric" placeholder="12"></div></div><button class="btn" id="cs">Adicionar cartão</button></div>
-    <div class="sec">Configurar</div><div class="blk" style="padding-bottom:14px"><label>Saldo inicial (R$)</label><input id="a1" type="number" step="0.01" inputmode="decimal" value="${S.ini}"><label>Data do saldo inicial</label><input id="a2" type="date" value="${S.dataIni}"><label>Limite do amarelo (saldo abaixo disso fica amarelo)</label><input id="a3" type="number" step="1" inputmode="decimal" value="${S.limite}"><button class="btn" id="sv">Salvar</button></div>
+    <div class="sec">Configurar</div><div class="blk" style="padding-bottom:14px"><label>Saldo inicial (R$)</label><input id="a1" type="number" step="0.01" inputmode="decimal" value="${S.ini}"><label>Data do saldo inicial</label><input id="a2" type="date" value="${S.dataIni}"><p class="mut" style="margin:6px 0 0">O saldo inicial vale no começo desta data. Os dias anteriores mostram o saldo calculado para trás, a partir dos lançamentos deles.</p><label>Limite do amarelo (saldo abaixo disso fica amarelo)</label><input id="a3" type="number" step="1" inputmode="decimal" value="${S.limite}"><button class="btn" id="sv">Salvar</button></div>
     <div class="sec">Backup</div><div class="blk" style="padding-bottom:14px"><p class="mut">Seus dados ficam só neste aparelho. ${S.ultimoBackup?'Último backup: '+br(S.ultimoBackup)+'.':'Você ainda não fez backup.'}</p><button class="btn" id="ex">Salvar backup (Drive, e-mail...)</button><p class="mut">Abre o menu de compartilhar do celular. Escolha "Drive" para guardar na nuvem.</p><button class="btn s" id="im">Restaurar de um arquivo</button><input id="fi" type="file" accept=".json,application/json" hidden><button class="btn r" id="ap">Apagar tudo</button></div></div>`;
     cartoesUI();
     $('#sv').onclick=()=>{S.ini=+$('#a1').value||0;S.dataIni=$('#a2').value||hoje();S.limite=+$('#a3').value||0;inv();render();toast('Salvo')};
@@ -306,10 +312,10 @@ function form(dia,l,c){
     if(st.tipo==='cartao'){if(!st.cartaoId)return;
       const n={desc:desc||'Compra no cartão',total:v,cartaoId:st.cartaoId,parcelas:st.np,data:st.data};
       if(c)Object.assign(c,n);else S.compras.push({id:Date.now()+Math.random(),...n});
-      S.ultCartao=st.cartaoId;if(n.data<S.dataIni)S.dataIni=n.data}
+      S.ultCartao=st.cartaoId}
     else{const o={desc:desc||TIPOS[st.tipo][1],valor:v,tipo:st.tipo,data:st.data,rec:st.rec,fim:st.rec==='nenhuma'?null:($('#f5').value||null)};
       if(l)Object.assign(l,o);else S.lancs.push({id:Date.now()+Math.random(),...o});
-      if(o.data<S.dataIni)S.dataIni=o.data}
+}
     if(!edit)S.ultTipo=st.tipo;
     inv();close_();render();toast(edit?'Salvo':'Adicionado',()=>{S=JSON.parse(snap);inv();render()})};
   if(!edit){const e=$('#f2');if(e)e.focus({preventScroll:true});setTimeout(()=>{const e=$('#f2');if(e&&$('#md').classList.contains('on'))e.focus({preventScroll:true})},340)}}
