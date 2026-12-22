@@ -1,0 +1,116 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Emissões e hospedagens por evento | Rhein Viagens</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#efe7d6;--ink:#1d170f;--soft:#6e6353;--rhein:#ff4d23;--deep:#a82c10;--board:#17110a;--bt:#f3e7c9}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.5 'IBM Plex Sans',sans-serif}
+.bar{height:10px;background:var(--rhein)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+header.top{border-bottom:5px solid var(--ink);background:#fff}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:18px;padding-bottom:16px}
+header.top img{height:42px}
+.lbl{font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.tag{font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--deep)}
+h1{font:900 clamp(44px,8vw,96px)/.9 'Big Shoulders Display',sans-serif;text-transform:uppercase;margin:10px 0 16px}
+h1 span{color:var(--rhein)}
+.hero{padding:44px 0 26px}.hero p{max-width:640px;color:var(--soft)}
+.tot{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;margin:28px 0 8px}
+.dk{background:var(--board);color:var(--bt);padding:18px 22px}
+.dk .k{font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--rhein)}
+.dk .v{font:900 clamp(36px,5vw,56px)/1 'Big Shoulders Display',sans-serif;margin:6px 0 2px}
+.dk .s{font-size:14px;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0 0}
+.st{border:2px solid var(--ink);padding:12px 14px;background:#fff}
+.st b{display:block;font:900 40px/.95 'Big Shoulders Display',sans-serif;color:var(--rhein)}
+.st span{display:block;font:600 11px/1.3 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-top:6px}
+.filt{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:2px solid var(--ink);margin:30px 0 0;padding:12px 0}
+.filt .wrap{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2px solid var(--ink);background:#fff;font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;padding:7px 12px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--ink);color:var(--bt)}
+main{padding:26px 0 60px}
+.ev{background:#fff;border:2px solid var(--ink);margin-bottom:26px}
+.ev>.hd{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;border-bottom:5px solid var(--ink);padding:18px 22px 14px}
+.ev h2{font:900 clamp(30px,5vw,46px)/.95 'Big Shoulders Display',sans-serif;text-transform:uppercase}
+.ev h2 i{font-style:normal;color:var(--rhein)}
+.ev .sub{margin-top:6px;color:var(--soft);font-size:14px}
+.vals{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.val{border:2px solid var(--ink);padding:8px 14px;min-width:150px}
+.val .k{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.val b{display:block;font:900 30px/1 'Big Shoulders Display',sans-serif;color:var(--rhein)}
+.val.tt{background:var(--board);border-color:var(--board)}.val.tt .k{color:var(--rhein)}.val.tt b{color:var(--bt)}
+.cols{display:grid;grid-template-columns:1.4fr 1fr;gap:0}
+.col{padding:16px 22px 18px}.col+.col{border-left:2px solid var(--ink)}
+h3{font:900 18px/1 'Big Shoulders Display',sans-serif;text-transform:uppercase;letter-spacing:.03em;margin-bottom:10px}
+h3 i{font-style:normal;color:var(--rhein);margin-right:8px}
+.it{display:grid;grid-template-columns:1fr auto;gap:10px;border-left:5px solid var(--rhein);padding:5px 0 5px 12px;margin-bottom:8px}
+.it b{font-weight:600}.it .r{font:500 13px 'IBM Plex Mono',monospace;color:var(--soft);white-space:nowrap}
+.it small{display:block;color:var(--soft);font-size:13px}
+.ob{background:#ffe3d9;border-left:5px solid var(--rhein);padding:8px 12px;font-size:13px;margin:0 22px 18px}
+.f{background:#ffe3d9;border-bottom:2px solid var(--rhein);padding:0 5px;font-weight:500}
+.cob{padding:10px 22px;border-top:2px solid var(--ink);font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.04em;color:var(--soft);background:#f7f1e3}
+footer{border-top:5px solid var(--ink);background:#fff;padding:18px 0;font:500 12px 'IBM Plex Mono',monospace;color:var(--soft);letter-spacing:.06em}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media(max-width:520px){header.top .lbl{display:none}}
+@media(max-width:820px){.filt .wrap{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.chip{white-space:nowrap;flex:none}.tot,.cols{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.col+.col{border-left:0;border-top:2px solid var(--ink)}.ev>.hd{grid-template-columns:1fr}.vals{justify-content:flex-start}.it{grid-template-columns:1fr}.it .r{white-space:normal}}
+.gate{padding:70px 0 90px}.gc{max-width:460px;margin:0 auto;background:#fff;border:2px solid var(--ink);padding:26px 26px 22px}
+.gc h2{font:900 40px/.95 'Big Shoulders Display',sans-serif;text-transform:uppercase;margin:8px 0 10px}.gc p{color:var(--soft);margin-bottom:16px;font-size:15px}
+.gc form{display:flex;gap:8px}.gc input{flex:1;min-width:0;border:2px solid var(--ink);background:var(--paper);padding:11px 12px;font:500 16px 'IBM Plex Mono',monospace;color:var(--ink)}
+.gc button{font-size:13px;padding:0 18px}.gm{color:var(--deep);font-weight:600;min-height:22px;margin-top:10px;font-size:14px}
+#conteudo{display:none}body.ok #conteudo{display:block}body.ok .gate{display:none}
+</style></head><body>
+<div class="bar"></div>
+<header class="top"><div class="wrap"><img src="assets/rhein-wordmark.png" alt="Rhein Viagens"><div class="lbl">Acesso restrito &middot; Diretoria</div></div></header>
+<section class="gate" id="gate"><div class="wrap"><div class="gc"><div class="tag">Acesso restrito</div><h2>Emiss&otilde;es e hospedagens</h2><p>Conte&uacute;do exclusivo da diretoria. Digite a senha enviada pela Rhein.</p><form id="gf" autocomplete="off"><input id="gp" type="password" placeholder="senha" autocomplete="current-password" autocapitalize="off" spellcheck="false"><button id="gb" class="chip on" type="submit">Abrir</button></form><div id="gm" class="gm"></div></div></div></section>
+<div id="conteudo"><section class="hero"><div class="wrap"><div class="tag">Rhein Viagens &middot; Controle por evento</div>
+<h1>Emiss&otilde;es e hospedagens <span>2026</span></h1>
+<p>Passagens a&eacute;reas, terrestres e hospedagens de cada evento, separadas por cidade, com o valor gasto em a&eacute;reo e em hospedagem.</p>
+<div class="tot" id="tot"></div><div class="grid" id="stats"></div></div></section>
+<div class="filt"><div class="wrap" id="chips"></div></div>
+<main><div class="wrap" id="evs"></div></main>
+</div><footer><div class="wrap"><span>RHEIN VIAGENS E TURISMO LTDA</span><span>rheinviagens.tur.br &nbsp;&middot;&nbsp; @rhein.viagens</span></div></footer>
+<script>window.__ENC={"s":"6fweswPMgZUNdUHrn3pyXQ==","v":"rUo2E4nWOsqbOl6z","i":600000,"c":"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"};
+/* ===== DADOS: unica parte a editar. valor: numero (ex. 4210.5) ou null = "a informar" ===== */
+let EVENTOS=null;
+/* ===== fim dos dados ===== */
+const $=s=>document.querySelector(s);
+const R=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fv=v=>v==null?'<span class="f">a informar</span>':R(v);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nAe=e=>(e.aereo||[]).length+(e.terrestre||[]).length;
+let filtro='todas';
+function soma(k){let s=0,f=0;EVENTOS.forEach(e=>{if(e[k]==null)f++;else s+=e[k]});return{s,f}}
+function topo(){
+  const a=soma('valAereo'),h=soma('valHosp'),t=a.s+h.s,pend=a.f+h.f;
+  $('#tot').innerHTML=`<div class="dk"><div class="k">Total em passagens e hospedagens</div><div class="v">${R(t)}</div><div class="s">${pend?'parcial: faltam '+pend+' valores a informar':'soma de todos os eventos'}</div></div>
+  <div class="dk"><div class="k">Passagens</div><div class="v">${R(a.s)}</div><div class="s">${a.f?a.f+' evento(s) sem valor':'todos os eventos'}</div></div>
+  <div class="dk"><div class="k">Hospedagens</div><div class="v">${R(h.s)}</div><div class="s">${h.f?h.f+' evento(s) sem valor':'todos os eventos'}</div></div>`;
+  const ems=EVENTOS.reduce((x,e)=>x+nAe(e),0),hs=EVENTOS.reduce((x,e)=>x+e.hosp.length,0),cid=new Set(EVENTOS.map(e=>e.cidade)).size;
+  $('#stats').innerHTML=[[EVENTOS.length,'eventos<br>listados'],[cid,'cidades'],[ems,'emissões de<br>passagens'],[hs,'reservas de<br>hospedagem']].map(([n,l])=>`<div class="st"><b>${n}</b><span>${l}</span></div>`).join('');
+}
+function chips(){
+  const cs=['todas',...[...new Set(EVENTOS.map(e=>e.cidade))]];
+  $('#chips').innerHTML=cs.map(c=>`<button class="chip${c===filtro?' on':''}" data-c="${esc(c)}">${c==='todas'?'Todas as cidades':esc(c)}</button>`).join('');
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filtro=b.dataset.c;chips();lista()});
+}
+function lista(){
+  const ev=EVENTOS.filter(e=>filtro==='todas'||e.cidade===filtro);
+  $('#evs').innerHTML=ev.map(e=>{
+    const t=(e.valAereo!=null&&e.valHosp!=null)?e.valAereo+e.valHosp:(e.valAereo==null&&!nAe(e)?e.valHosp:(e.valHosp==null&&!e.hosp.length?e.valAereo:null));
+    const linhas=(arr,tipo)=>arr.map(([n,r])=>`<div class="it"><div><b>${esc(n)}</b>${tipo?`<small>${tipo}</small>`:''}</div><div class="r">${esc(r)}</div></div>`).join('');
+    return `<article class="ev" data-c="${esc(e.cidade)}"><div class="hd"><div><div class="tag">${esc(e.ord)}</div><h2><i>/</i> ${esc(e.cidade)}</h2><div class="sub">${nAe(e)} emiss${nAe(e)===1?'ão':'ões'} · ${e.hosp.length} hospedagem${e.hosp.length===1?'':'ns'}</div></div>
+    <div class="vals"><div class="val"><div class="k">Passagens</div><b>${nAe(e)?fv(e.valAereo):'—'}</b></div><div class="val"><div class="k">Hospedagem</div><b>${e.hosp.length?fv(e.valHosp):'—'}</b></div><div class="val tt"><div class="k">Total do evento</div><b>${t==null?'<span class="f" style="color:var(--ink)">a informar</span>':R(t)}</b></div></div></div>
+    <div class="cols"><div class="col"><h3><i>01</i>Passagens</h3>${nAe(e)?linhas(e.aereo||[],'Aéreo')+linhas(e.terrestre||[],'Terrestre'):'<p class="lbl">Sem emissões neste evento</p>'}</div>
+    <div class="col"><h3><i>02</i>Hospedagem</h3>${e.hosp.length?e.hosp.map(h=>`<div class="it"><div><b>${esc(h)}</b></div></div>`).join(''):'<p class="lbl">Sem hospedagem neste evento</p>'}</div></div>
+    <div class="cob">${e.cob.map(esc).join(' &nbsp;|&nbsp; ')}</div></article>`}).join('');
+}
+const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function abre(pw){const p=window.__ENC;const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(p.s),iterations:p.i,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+ const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(p.v)},k,b64(p.c));EVENTOS=JSON.parse(new TextDecoder().decode(d))}
+function mostra(){document.body.classList.add('ok');topo();chips();lista()}
+$('#gf').onsubmit=async e=>{e.preventDefault();const pw=$('#gp').value;$('#gm').textContent='';if(!pw)return;$('#gb').disabled=true;$('#gb').textContent='Abrindo...';
+ try{await abre(pw);try{sessionStorage.setItem('rh.ctpi26',pw)}catch(_){}mostra()}catch(_){$('#gm').textContent='Senha incorreta.';$('#gb').disabled=false;$('#gb').textContent='Abrir';$('#gp').select()}};
+(async()=>{let pw=null;try{pw=sessionStorage.getItem('rh.ctpi26')}catch(_){}if(pw){try{await abre(pw);mostra()}catch(_){}}})();
+</script></body></html>
