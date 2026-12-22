@@ -309,7 +309,7 @@ function proj(){
     const k=iso(d),its=S.lancs.filter(l=>ocorre(l,k)),t={entrada:0,saida:0,diario:0,economia:0,cartao:0};
     Object.entries(fat[k]||{}).forEach(([cid,itens])=>{const card=S.cartoes.find(z=>z.id==cid);if(!card)return;
       const tot=Math.round(itens.reduce((a,i)=>a+i.valor*100,0))/100;its.push({id:'fat-'+k+'-'+cid,desc:'Fatura '+card.nome,valor:tot,tipo:'saida',rec:'nenhuma',fatura:true,banco:card.banco,cartao:card.nome,fkey:k+'|'+cid,contaId:(S.fatConta[k+'|'+cid]!==undefined?S.fatConta[k+'|'+cid]:card.contaId),itens})});
-    let net=0;const nc={};its.forEach(l=>{t[l.tipo]+=l.valor;if(l.fatura)t.cartao=Math.round((t.cartao+l.valor)*100)/100;const v=TIPOS[l.tipo][2]*l.valor;net+=v;const ck=contaKey(l.contaId);nc[ck]=(nc[ck]||0)+v});const tr=trd[k]||[];tr.forEach(q=>{const a=contaKey(q.de),b=contaKey(q.para);nc[a]=(nc[a]||0)-q.valor;nc[b]=(nc[b]||0)+q.valor});out.push({k,d:new Date(d),its,tr,t,net:Math.round(net*100)/100,nc,saldo:0,sc:{}})}
+    let net=0;const nc={};its.forEach(l=>{if(l.fatura)t.cartao=Math.round((t.cartao+l.valor)*100)/100;else t[l.tipo]+=l.valor;const v=TIPOS[l.tipo][2]*l.valor;net+=v;const ck=contaKey(l.contaId);nc[ck]=(nc[ck]||0)+v});const tr=trd[k]||[];tr.forEach(q=>{const a=contaKey(q.de),b=contaKey(q.para);nc[a]=(nc[a]||0)-q.valor;nc[b]=(nc[b]||0)+q.valor});out.push({k,d:new Date(d),its,tr,t,net:Math.round(net*100)/100,nc,saldo:0,sc:{}})}
   const a=Math.max(0,out.findIndex(x=>x.k===S.dataIni)),ini0={'':S.ini||0};S.contas.forEach(c=>ini0[String(c.id)]=+c.ini||0);
   const tot0=Object.values(ini0).reduce((p,q)=>p+q,0);let sb=tot0;
   for(let i=a;i<out.length;i++){sb=Math.round((sb+out[i].net)*100)/100;out[i].saldo=sb}
@@ -392,7 +392,7 @@ function render(){
     $('#bp').onclick=()=>mudaMes(-1);$('#bn').onclick=()=>mudaMes(1);
     $('#bh').onclick=()=>{if(mesSel!==cur){window.__anim='r';mesSel=cur;render()}const e=$('#hoje');if(e)e.scrollIntoView({block:'center',behavior:'smooth'})};$('#bg').onclick=()=>{view='horizonte';render()};
     const velho=S.lancs.length+S.compras.length&&(!S.ultimoBackup||dn(hoje())-dn(S.ultimoBackup)>7);
-    const tp=filtro==='todas'?Object.keys(TIPOS):[filtro],h=hoje();
+    const tp=filtro==='todas'?[...Object.keys(TIPOS),'cartao']:[filtro],h=hoje();
     main.innerHTML=(velho?`<div class="blk" style="margin:10px 12px;padding:12px 14px;color:#f0c14b;font-size:13px">${S.ultimoBackup?'Último backup em '+br(S.ultimoBackup):'Você ainda não fez backup'}. Menu &gt; Salvar backup.</div>`:'')+
     proj().filter(x=>x.k.startsWith(mesSel)).map(x=>{const n=tp.length;
       return `<div class="dg" data-k="${x.k}" ${x.k===h?'id="hoje"':''}><div class="dc ${x.k===h?'hoje':''} ${(S.conc||{})[x.k]?'ok':''}" role="button" aria-label="conciliar dia" style="grid-row:1/span ${n}">${x.d.getDate()}</div>${tp.map((t,j)=>`<div class="vt" style="grid-row:${j+1}">${ico(t,!x.t[t])}<span class="${x.t[t]?'':'z'}">${R(x.t[t])}</span></div>`).join('')}<div class="sc ${n===1?'one':'grp'} ${sc(x.k,x.saldo)}" style="grid-row:1/span ${n}">${R(x.saldo)}</div></div>`}).join('');
@@ -414,9 +414,9 @@ function render(){
   }
   if(view==='totais'){
     hd.innerHTML='<div class="top"><h1>totais</h1></div>';const P=proj();
-    main.innerHTML='<div class="wrap">'+ms.slice(Math.max(0,ms.indexOf(hoje().slice(0,7))-3)).slice(0,13).map(m=>{const xs=P.filter(x=>x.k.startsWith(m)),t={entrada:0,saida:0,diario:0,economia:0};xs.forEach(x=>x.its.forEach(l=>t[l.tipo]+=l.valor));
+    main.innerHTML='<div class="wrap">'+ms.slice(Math.max(0,ms.indexOf(hoje().slice(0,7))-3)).slice(0,13).map(m=>{const xs=P.filter(x=>x.k.startsWith(m)),t={entrada:0,saida:0,diario:0,economia:0,cartao:0};xs.forEach(x=>x.its.forEach(l=>{if(l.fatura)t.cartao=Math.round((t.cartao+l.valor)*100)/100;else t[l.tipo]=Math.round((t[l.tipo]+l.valor)*100)/100}));
       const fim=xs[xs.length-1].saldo,min=Math.min(...xs.map(x=>x.saldo)),c=v=>({bad:'neg',warn:'amb',ok:'gl',high:'gh'})[faixa(v)];
-      return `<div class="sec">${mlabel(m)}</div><div class="blk">${Object.entries(TIPOS).map(([k,v])=>`<div class="tot"><span style="display:flex;gap:10px;align-items:center">${ico(k,!t[k])}${v[0]}</span><span>${R(t[k])}</span></div>`).join('')}<div class="tot"><span>Menor saldo</span><span class="${c(min)}">${R(min)}</span></div><div class="tot"><span>Saldo no fim do mês</span><b class="${c(fim)}">${R(fim)}</b></div>${tagTot(xs)}${contasLinhas(xs[xs.length-1].sc,'Saldo por conta no fim do mês')}</div>`}).join('')+'</div>'}
+      return `<div class="sec">${mlabel(m)}</div><div class="blk">${[...Object.entries(TIPOS),['cartao',['Cartão de crédito']]].map(([k,v])=>`<div class="tot"><span style="display:flex;gap:10px;align-items:center">${ico(k,!t[k])}${v[0]}</span><span>${R(t[k])}</span></div>`).join('')}<div class="tot"><span>Menor saldo</span><span class="${c(min)}">${R(min)}</span></div><div class="tot"><span>Saldo no fim do mês</span><b class="${c(fim)}">${R(fim)}</b></div>${tagTot(xs)}${contasLinhas(xs[xs.length-1].sc,'Saldo por conta no fim do mês')}</div>`}).join('')+'</div>'}
   if(view==='lanc'){
     if(filtroTag&&filtroTag!=='__none'&&!tagById(filtroTag))filtroTag='';
     hd.innerHTML='<div class="top"><h1>lançamentos</h1></div>'+(S.tags.length?`<div class="chips" style="padding:0 14px 8px">${[['','Todas'],...S.tags.map(t=>[t.id,t.nome]),['__none','Sem tag']].map(([k,n])=>`<button class="cp sm ${String(filtroTag)===String(k)?'on':''}" data-ft="${esc(k)}">${esc(n)}</button>`).join('')}</div>`:'');
@@ -679,7 +679,7 @@ function diaView(hd,main){
   hd.innerHTML=`<div class="top"><button class="ib" id="db" aria-label="voltar">${I('back',22)}</button><div class="mes"><button class="chev" id="dp" aria-label="dia anterior">${I('left')}</button><span>${k.slice(8)}/${k.slice(5,7)}</span><button class="chev" id="dn" aria-label="próximo dia">${I('right')}</button></div><button class="ib" id="da" aria-label="adicionar">${I('plus',22)}</button></div>
   <div class="pill" style="margin:4px 14px 6px"><span class="pi ic t-${f}">${I(f,14)}</span><button class="pb" id="dft">${fl[2]||fl[1]}</button><span class="cv">${I('down',16)}</span></div>
   <div class="mut" style="text-align:center;font-size:12.5px;padding:0 14px 10px">${DIASEM[dd.getDay()]}${k===hoje()?' · hoje':''}${ano} · saldo no fim do dia <span class="${x.saldo<0?'neg':'pos'}">${R(x.saldo)}</span></div>`;
-  const its=x.its.filter(l=>f==='todas'||(f==='cartao'?l.fatura:l.tipo===f)),tr=f==='todas'?x.tr:[],dm=k.slice(8)+'/'+k.slice(5,7);
+  const its=x.its.filter(l=>f==='todas'||(f==='cartao'?l.fatura:(l.tipo===f&&!l.fatura))),tr=f==='todas'?x.tr:[],dm=k.slice(8)+'/'+k.slice(5,7);
   const lum=c=>{const n=parseInt(c.slice(1),16);return (0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255},
     cc=(t,cor)=>`<span class="cc"${cor?` style="background:${cor};color:${lum(cor)>.62?'#111':'#fff'}"`:''}>${esc(t)}</span>`,
     tg=ids=>(ids||[]).map(tagById).filter(Boolean).map(t=>cc(t.nome,corOk(t.cor))).join(''),
@@ -689,7 +689,7 @@ function diaView(hd,main){
     if(l.fatura)l.itens.forEach(i=>blocos.push(bl({ic:ico('cartao'),t:i.desc,v:i.valor,at:'data-det="c|'+i.cid+'"',r:i.rec?'↻ todo mês':(i.de>1?'# '+i.n+'/'+i.de+' mensais':'à vista'),ch:cc(l.cartao)+tg(i.tags)})));
     else blocos.push(bl({ic:ico(l.tipo),t:l.desc,v:l.valor,at:'data-det="l|'+l.id+'"',r:l.rec==='nenhuma'?'uma vez':'↻ '+REC[l.rec],ch:(contaNome(l.contaId)?cc(contaNome(l.contaId)):'')+tg(l.tags)}))});
   tr.forEach(q=>blocos.push(bl({ic:ico('transf'),t:q.desc||'Transferência',v:q.valor,at:'data-det="t|'+q.id+'"',r:'transferência',ch:cc(contaNome(q.de)||'Sem conta')+'<span style="color:var(--mut);align-self:center">→</span>'+cc(contaNome(q.para)||'Sem conta')})));
-  const tem=blocos.length,fats=(f==='todas'||f==='saida'||f==='cartao')?x.its.filter(l=>l.fatura):[],
+  const tem=blocos.length,fats=(f==='todas'||f==='cartao')?x.its.filter(l=>l.fatura):[],
     fat=fats.length?(S.contas.length?faturasTop(k):fats.map(l=>`<div class="mut" style="margin:10px 0 0">Fatura ${esc(rotuloCartao(l.banco,l.cartao))} · total ${R(l.valor)}</div>`).join('')):'';
   main.innerHTML=`${fat?`<div style="padding:0 16px 8px">${fat}</div>`:''}<div class="dl">${tem?blocos.join(''):`<div class="vz"><button id="dv" aria-label="adicionar">${I('plus',34)}</button><div>sem movimentações por aqui.<br>toque no + para adicionar.</div></div>`}</div>${tem&&S.contas.length?`<div style="padding:0 16px 24px"><div class="sec" style="padding-top:18px">Saldo por conta no fim do dia</div><div class="blk" style="margin:0">${contasLinhas(x.sc,'')}</div></div>`:''}`;
   $('#db').onclick=()=>{view='saldos';mesSel=k.slice(0,7);window.__focoDia=k;render()};
