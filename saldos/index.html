@@ -22,11 +22,11 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:env(safe
 .ch{display:grid;grid-template-columns:54px 1fr 44%;align-items:center;padding:6px 0 8px;border-bottom:1px solid var(--line);color:var(--mut);font-size:13px}
 .ch>span:first-child{text-align:center}.ch>span:last-child{text-align:right;padding-right:14px}
 .pill{position:relative;margin:0 8px}
-.pill select{appearance:none;-webkit-appearance:none;width:100%;background:var(--sf);border:1px solid var(--line);border-radius:20px;color:var(--tx);font-size:14px;font-weight:600;padding:8px 28px 8px 38px}
-.pill .pi{position:absolute;left:9px;top:50%;transform:translateY(-50%);pointer-events:none}
+.pill select,.pill .pb{appearance:none;-webkit-appearance:none;width:100%;background:var(--sf);border:1px solid var(--line);border-radius:20px;color:var(--tx);font-size:14px;font-weight:600;padding:8px 28px 8px 38px}
+.pill .pb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;font-family:inherit;cursor:pointer;display:block}.pill .pi{position:absolute;left:9px;top:50%;transform:translateY(-50%);pointer-events:none}
 .pill .cv{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none}
 .ic{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}
-.t-entrada{color:#3ecf94;background:#3ecf9426}.t-saida{color:#ff935a;background:#ff935a26}.t-diario{color:#f26da0;background:#f26da026}.t-economia{color:#a68bff;background:#a68bff26}.t-cartao{color:#6b9bff;background:#6b9bff26}.t-transf{color:#5cc8d6;background:#5cc8d626}.t-todas{color:#98a0ad;background:#98a0ad26}
+.t-entrada{color:#3ecf94;background:#3ecf9426}.t-saida{color:#ff935a;background:#ff935a26}.t-diario{color:#f26da0;background:#f26da026}.t-economia{color:#a68bff;background:#a68bff26}.mo{display:flex;align-items:center;gap:16px;width:100%;background:none;border:0;border-top:1px solid var(--line);color:var(--tx);font:600 17px inherit;font-family:inherit;padding:16px 4px;text-align:left;cursor:pointer}.mo.on:after{content:"";margin-left:auto;width:7px;height:13px;border:solid var(--tx);border-width:0 2px 2px 0;transform:rotate(45deg) scale(.8)}.mo .ic{width:34px;height:34px;border-radius:50%}.mo .ic svg{width:18px;height:18px}.t-cartao{color:#6b9bff;background:#6b9bff26}.t-transf{color:#5cc8d6;background:#5cc8d626}.t-todas{color:#98a0ad;background:#98a0ad26}
 .ic.off{color:#555b66;background:#ffffff0d}
 .dg{display:grid;grid-template-columns:54px 1fr 44%;border-top:1px solid var(--line);transition:background .15s}
 .dg:active{background:#ffffff08}
@@ -96,9 +96,10 @@ input[type=date]{min-height:46px;-webkit-appearance:none;appearance:none}
 <div class="md" id="md"><div class="sheet" id="sh"></div></div>
 <script>
 const K='saldos.v1',$=s=>document.querySelector(s);
+const FILT=[['entrada','entradas'],['saida','saídas'],['diario','diários'],['economia','economias'],['cartao','gastos com cartão','cartão'],['todas','todas']];
 const TIPOS={entrada:['Entradas','Entrada',1],saida:['Saídas','Saída',-1],diario:['Diários','Diário',-1],economia:['Economias','Economia',-1]};
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],REC={nenhuma:'uma vez',diaria:'todo dia',semanal:'toda semana',mensal:'todo mês'};
-const IC={transf:'<path d="M6 8h12M15 5l3 3-3 3M18 16H6M9 13l-3 3 3 3"/>',entrada:'<path d="M17 7 7 17M7 8v9h9"/>',saida:'<path d="M7 17 17 7M8 7h9v9"/>',diario:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',economia:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',cartao:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/>',todas:'<path d="M5 8h14M5 12h14M5 16h14"/>',
+const IC={x:'<path d="M6 6l12 12M18 6 6 18"/>',transf:'<path d="M6 8h12M15 5l3 3-3 3M18 16H6M9 13l-3 3 3 3"/>',entrada:'<path d="M17 7 7 17M7 8v9h9"/>',saida:'<path d="M7 17 17 7M8 7h9v9"/>',diario:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',economia:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',cartao:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/>',todas:'<path d="M5 8h14M5 12h14M5 16h14"/>',
  saldos:'<path d="M4 6h16M4 12h16M4 18h10"/>',totais:'<path d="M5 20V10M12 20V4M19 20v-7"/>',lanc:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',menu:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',plus:'<path d="M12 5v14M5 12h14"/>',left:'<path d="M15 6l-6 6 6 6"/>',right:'<path d="M9 6l6 6-6 6"/>',down:'<path d="M7 10l5 5 5-5"/>',back:'<path d="M19 12H5M11 6l-6 6 6 6"/>'};
 const I=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24">${IC[n]}</svg>`;
 const BANCOS={nubank:{n:'Nubank',bg:'#820AD1',fg:'#fff',t:'nu',img:'bancos/nubank.png'},c6:{n:'C6 Bank',bg:'#1b1b1b',fg:'#f2f2f2',t:'C6',bd:'#5a5a5c',img:'bancos/c6.png'},inter:{n:'Banco Inter',bg:'#FF7A00',fg:'#fff',t:'inter',img:'bancos/inter.png'},digio:{n:'Digio',bg:'#0A4EA8',fg:'#fff',t:'digio',img:'bancos/digio.png'},itau:{n:'Itaú',bg:'#EC7000',fg:'#003A79',t:'itaú',img:'bancos/itau.png'},mercadopago:{n:'Mercado Pago',bg:'#00A6E8',fg:'#fff',t:'MP',img:'bancos/mercadopago.png'},bb:{n:'Banco do Brasil',bg:'#FFEF38',fg:'#003DA4',t:'BB',img:'bancos/bb.png'},bradesco:{n:'Bradesco',bg:'#CC2229',fg:'#fff',t:'bra',img:'bancos/bradesco.png'},santander:{n:'Santander',bg:'#FE0000',fg:'#fff',t:'san',img:'bancos/santander.png'},caixa:{n:'Caixa',bg:'#FFFFFF',fg:'#0E71AD',t:'CEF',img:'bancos/caixa.png'},flash:{n:'Flash',bg:'#FE2A8E',fg:'#fff',t:'flash',img:'bancos/flash.png'},outro:{n:'Outro banco'}};
@@ -192,10 +193,10 @@ function proj(){
   if(early){const e=pd(early),f=new Date(e.getFullYear(),e.getMonth(),1);if(f<first)first=f}
   const trd={};S.transf.forEach(q=>{(trd[q.data]=trd[q.data]||[]).push(q)});
   for(let d=new Date(first);d<=fim;d.setDate(d.getDate()+1)){
-    const k=iso(d),its=S.lancs.filter(l=>ocorre(l,k)),t={entrada:0,saida:0,diario:0,economia:0};
+    const k=iso(d),its=S.lancs.filter(l=>ocorre(l,k)),t={entrada:0,saida:0,diario:0,economia:0,cartao:0};
     Object.entries(fat[k]||{}).forEach(([cid,itens])=>{const card=S.cartoes.find(z=>z.id==cid);if(!card)return;
       const tot=Math.round(itens.reduce((a,i)=>a+i.valor*100,0))/100;its.push({id:'fat-'+k+'-'+cid,desc:'Fatura '+card.nome,valor:tot,tipo:'saida',rec:'nenhuma',fatura:true,banco:card.banco,cartao:card.nome,fkey:k+'|'+cid,contaId:(S.fatConta[k+'|'+cid]!==undefined?S.fatConta[k+'|'+cid]:card.contaId),itens})});
-    let net=0;const nc={};its.forEach(l=>{t[l.tipo]+=l.valor;const v=TIPOS[l.tipo][2]*l.valor;net+=v;const ck=contaKey(l.contaId);nc[ck]=(nc[ck]||0)+v});const tr=trd[k]||[];tr.forEach(q=>{const a=contaKey(q.de),b=contaKey(q.para);nc[a]=(nc[a]||0)-q.valor;nc[b]=(nc[b]||0)+q.valor});out.push({k,d:new Date(d),its,tr,t,net:Math.round(net*100)/100,nc,saldo:0,sc:{}})}
+    let net=0;const nc={};its.forEach(l=>{t[l.tipo]+=l.valor;if(l.fatura)t.cartao=Math.round((t.cartao+l.valor)*100)/100;const v=TIPOS[l.tipo][2]*l.valor;net+=v;const ck=contaKey(l.contaId);nc[ck]=(nc[ck]||0)+v});const tr=trd[k]||[];tr.forEach(q=>{const a=contaKey(q.de),b=contaKey(q.para);nc[a]=(nc[a]||0)-q.valor;nc[b]=(nc[b]||0)+q.valor});out.push({k,d:new Date(d),its,tr,t,net:Math.round(net*100)/100,nc,saldo:0,sc:{}})}
   const a=Math.max(0,out.findIndex(x=>x.k===S.dataIni)),ini0={'':S.ini||0};S.contas.forEach(c=>ini0[String(c.id)]=+c.ini||0);
   const tot0=Object.values(ini0).reduce((p,q)=>p+q,0);let sb=tot0;
   for(let i=a;i<out.length;i++){sb=Math.round((sb+out[i].net)*100)/100;out[i].saldo=sb}
@@ -247,8 +248,9 @@ function render(){
     const cur=hoje().slice(0,7);if(!mesSel||!ms.includes(mesSel))mesSel=ms.includes(cur)?cur:ms[0];
     const i=ms.indexOf(mesSel);
     hd.innerHTML=`<div class="top"><button class="ib" id="bh" aria-label="hoje"><div class="cal">${new Date().getDate()}</div></button><div class="mes"><button class="chev" id="bp" aria-label="mês anterior">${I('left')}</button><span>${mlabel(mesSel)}</span><button class="chev" id="bn" aria-label="próximo mês">${I('right')}</button></div><button class="ib" id="bg" aria-label="horizonte"><div class="gi"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></button></div>
-    <div class="ch"><span>dia</span><div class="pill"><span class="pi ic t-${filtro}">${I(filtro,14)}</span><select id="ft"><option value="todas">todas</option>${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}">${v[0].toLowerCase()}</option>`).join('')}</select><span class="cv">${I('down',16)}</span></div><span>saldos</span></div>`;
-    $('#ft').value=filtro;$('#ft').onchange=e=>{filtro=e.target.value;render()};
+    <div class="ch"><span>dia</span><div class="pill"><span class="pi ic t-${filtro}">${I(filtro,14)}</span><button class="pb" id="ft" aria-label="mostrar">${(f=>f[2]||f[1])(FILT.find(f=>f[0]===filtro))}</button><span class="cv">${I('down',16)}</span></div><span>saldos</span></div>`;
+    $('#ft').onclick=()=>{open_(`<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 4px 12px"><b style="font-size:22px">mostrar</b><button class="ib" id="mx" aria-label="fechar">${I('x',22)}</button></div>${FILT.map(f=>`<button class="mo ${f[0]===filtro?'on':''}" data-f="${f[0]}"><span class="ic t-${f[0]}">${I(f[0],18)}</span>${f[1]}</button>`).join('')}`);$('#mx').onclick=close_;
+      document.querySelectorAll('#sh .mo').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;close_();render()})};
     $('#bp').onclick=()=>mudaMes(-1);$('#bn').onclick=()=>mudaMes(1);
     $('#bh').onclick=()=>{if(mesSel!==cur){window.__anim='r';mesSel=cur;render()}const e=$('#hoje');if(e)e.scrollIntoView({block:'center',behavior:'smooth'})};$('#bg').onclick=()=>{view='horizonte';render()};
     const velho=S.lancs.length+S.compras.length&&(!S.ultimoBackup||dn(hoje())-dn(S.ultimoBackup)>7);
