@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#16181c"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Saldos"><title>Saldos</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#16181c"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finanças"><title>App de Finanças Pessoais</title>
 <style>
 :root{--bg:#16181c;--bg2:#101215;--sf:#1e2127;--line:#2a2e35;--line2:#22262c;--tx:#eceef2;--mut:#7b8290;--acc:#ff7a3d;--navh:62px;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -100,8 +100,8 @@ nav .dk,nav .plus span{display:none}
 .db{flex:1;overflow-y:auto;position:relative}
 .dr{display:grid;grid-template-columns:42px repeat(5,minmax(0,1fr)) 1.15fr;align-items:stretch;border-top:1px solid var(--line2);cursor:pointer}
 .dr:first-child{border-top:0}.dr:hover{background:#ffffff06}
-.dr.dh,.dr.df{cursor:default;background:var(--bg);border-top:0;font-size:12.5px}.dr.dh{border-bottom:1px solid var(--line);color:var(--mut);height:42px}.dr.df{border-top:1px solid var(--line);height:46px}.dr.dh:hover,.dr.df:hover{background:var(--bg)}
-.dr.dh>span{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 7px;white-space:nowrap;overflow:hidden}.dr.dh>span:first-child{justify-content:center;padding:0}.dr.dh em{font-style:normal;margin-left:auto}.dr.dh>span:last-child{justify-content:flex-end}
+.dr.dh,.dr.df{cursor:default;background:var(--bg);border-top:0;font-size:12.5px}.dr.dh{border-bottom:1px solid var(--line);color:#c4c9d2;font-weight:700;height:42px}.dr.df{border-top:1px solid var(--line);height:46px}.dr.dh:hover,.dr.df:hover{background:var(--bg)}
+.dr.dh>span{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 7px;white-space:nowrap;overflow:hidden}.dr.dh>span:first-child{justify-content:center;padding:0}.dr.dh em{font-style:normal;font-weight:700;margin-left:auto}.dr.dh>span:last-child{justify-content:flex-end}
 .dr .dc{grid-column:auto;height:36px;padding-top:0;align-items:center}
 .dcl{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:0 5px;height:36px;border-left:1px solid var(--line2);font-size:12px;white-space:nowrap;overflow:hidden}.dr .ic{width:18px;height:18px;flex:none}.dr .ic svg{width:11px;height:11px}.dcl .z{color:#4a505b}.df .dcl{height:46px;font-weight:700}
 .dr .sc{grid-column:auto;height:36px;align-items:center;padding:0 10px;font-size:13px;white-space:nowrap}
@@ -660,7 +660,7 @@ async function provedores(){try{const r=await fetch(SB_URL+'/auth/v1/settings',{
 function loginUI(msg,tipo){
   let modo='in';const fl=sessionStorage.getItem('saldos.msg');
   if(fl){sessionStorage.removeItem('saldos.msg');msg=msg||fl;tipo=tipo||'ok'}if(AUTHMSG&&!msg){msg=AUTHMSG;tipo='er'}
-  ov(`<h1>Saldos</h1><p class="mut" style="margin:0;line-height:1.5">Entre para ver seus lançamentos em qualquer aparelho.</p>
+  ov(`<h1 style="font-size:26px;line-height:1.2">App de Finanças Pessoais</h1><p class="mut" style="margin:0;line-height:1.5">Entre para ver seus lançamentos em qualquer aparelho.</p>
   <div class="seg"><button type="button" data-m="in" class="on">Entrar</button><button type="button" data-m="up">Criar conta</button></div>
   <form id="lgf" novalidate><label>E-mail</label><input id="lge" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" inputmode="email"><label>Senha</label><input id="lgp" type="password" autocomplete="current-password"><div id="lgx"></div><div id="lgm" class="lgm"></div><button class="btn" id="lgb" type="submit">Entrar</button></form>
   <button class="lnk" id="lgr" type="button" style="margin-top:14px;padding-left:0">Esqueci a senha</button><div id="lgs"></div>
@@ -759,7 +759,7 @@ function contaUI(){
 async function boot(){
   if(!SESS&&localStorage.getItem(LK)!=='1'){loginUI();return}
   navInit();
-  if(SESS){metaLoad();ov('<h1 style="font-size:22px">Saldos</h1><p class="mut">Sincronizando seus dados...</p>');if(!await syncInit())return;ovOff()}
+  if(SESS){metaLoad();ov('<h1 style="font-size:22px">App de Finanças Pessoais</h1><p class="mut">Sincronizando seus dados...</p>');if(!await syncInit())return;ovOff()}
   render();setTimeout(()=>agendaSync(true),1500);if(RECOV&&SESS)novaSenhaUI(true);
   document.addEventListener('visibilitychange',()=>{if(!SESS||!SY.on)return;if(SY.meta.dirty)push();else if(!document.hidden)pull()});
   addEventListener('online',()=>{if(SESS&&SY.on){SY.estado='';SY.meta.dirty?push():pull()}});
