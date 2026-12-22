@@ -16,7 +16,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:env(safe
 .ib:active,.chev:active{transform:scale(.92);background:#ffffff12}
 .cal{width:30px;height:30px;border-radius:8px;background:#2a2e35;border-top:6px solid #e8553a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .gi{width:30px;height:30px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;background:var(--bg2);border-radius:8px}
-.gi i{border-radius:2px}.gi i:nth-child(-n+2),.gi i:nth-child(4){background:#2f9d63}.gi i:nth-child(3),.gi i:nth-child(5),.gi i:nth-child(7){background:#a07d12}.gi i:nth-child(6),.gi i:nth-child(8),.gi i:nth-child(9){background:#8f2a2a}
+.gi i{border-radius:2px;background:#3a3f48;transition:background .25s}.gi i.s-high{background:#3a7a2e}.gi i.s-ok{background:#1f9a68}.gi i.s-warn{background:#8f6e08}.gi i.s-bad{background:#862525}
 .mes{display:flex;align-items:center;gap:4px;font-size:21px;font-weight:650;letter-spacing:-.3px}
 .chev{width:34px;height:34px;border:0;background:none;display:flex;align-items:center;justify-content:center;border-radius:10px;color:var(--mut);transition:background .15s,transform .12s}
 .ch{display:grid;grid-template-columns:54px 1fr 44%;align-items:center;padding:6px 0 8px;border-bottom:1px solid var(--line);color:var(--mut);font-size:13px}
@@ -177,6 +177,9 @@ function addDias(s,n){const d=pd(s);d.setDate(d.getDate()+n);return iso(d)}
 const limAlto=()=>{const h=+S.limiteAlto;return isFinite(h)&&S.limiteAlto!==undefined&&S.limiteAlto!==null&&S.limiteAlto!==''?h:3000};
 function faixa(v){const lim=+S.limite||0;return v<0?'bad':v<=lim?'warn':v<limAlto()?'ok':'high'}
 function sc(k,v){return 's-'+faixa(v)}
+function giCells(){const P=proj(),h=hoje(),i=Math.max(0,P.findIndex(x=>x.k===h)),d=P.slice(i,i+9);
+  return Array.from({length:9},(_,j)=>d[j]?`<i class="${sc(d[j].k,d[j].saldo)}"></i>`:'<i></i>').join('')}
+const giTitle=()=>{const P=proj(),h=hoje(),i=Math.max(0,P.findIndex(x=>x.k===h)),d=P.slice(i,i+9);return d.length?'horizonte: próximos 9 dias, de '+br(d[0].k)+' a '+br(d[d.length-1].k):'horizonte'}
 function ocorre(l,d){
   if(d<l.data||(l.fim&&d>l.fim))return false;
   if(l.rec==='nenhuma')return d===l.data;
@@ -292,9 +295,9 @@ function navInit(){
   const it=[['saldos','saldos'],['totais','totais'],['+',''],['lanc','lançamentos'],['menu','menu']];
   $('#nav').innerHTML=it.map(([v,n])=>v==='+'?`<button class="plus" id="add" aria-label="novo lançamento">${I('plus',26)}<span>adicionar</span></button>`:`<button data-v="${v}">${I(v,22)}<span>${n}</span></button>`).join('');
   $('#nav').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(view===b.dataset.v)return scrollTo({top:0,behavior:'smooth'});view=b.dataset.v;scrollTo(0,0);render()});$('#add').onclick=()=>form();
-  $('#nav').insertAdjacentHTML('beforeend',`<button class="dk" id="dhj"><div class="cal">${new Date().getDate()}</div><span>ir pra hoje</span></button><button class="dk" id="dhz"><div class="gi"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>horizonte</span></button>`);
+  $('#nav').insertAdjacentHTML('beforeend',`<button class="dk" id="dhj"><div class="cal">${new Date().getDate()}</div><span>ir pra hoje</span></button><button class="dk" id="dhz"><div class="gi"></div><span>horizonte</span></button>`);
   $('#dhj').onclick=()=>{view='saldos';mesSel=hoje().slice(0,7);window.__dfresh=1;render()};$('#dhz').onclick=()=>{view='horizonte';scrollTo(0,0);render()}}
-function navPaint(){$('#nav').querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view||(view==='horizonte'&&b.dataset.v==='saldos'&&!isWide())));const z=$('#dhz');if(z)z.classList.toggle('on',view==='horizonte')}
+function navPaint(){$('#nav').querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view||(view==='horizonte'&&b.dataset.v==='saldos'&&!isWide())));const z=$('#dhz');if(z){z.classList.toggle('on',view==='horizonte');z.querySelector('.gi').innerHTML=giCells();z.title=giTitle()}}
 const isWide=()=>matchMedia('(min-width:900px)').matches;
 const MESL=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],DCOLS=[['entrada','entradas'],['saida','saídas'],['diario','diários'],['economia','economias'],['cartao','cartão']];
 const mlong=m=>MES[+m.slice(5)-1]+'/'+m.slice(0,4);
@@ -325,7 +328,7 @@ function render(){
   if(view==='saldos'){
     const cur=hoje().slice(0,7);if(!mesSel||!ms.includes(mesSel))mesSel=ms.includes(cur)?cur:ms[0];
     const i=ms.indexOf(mesSel);
-    hd.innerHTML=`<div class="top"><button class="ib" id="bh" aria-label="hoje"><div class="cal">${new Date().getDate()}</div></button><div class="mes"><button class="chev" id="bp" aria-label="mês anterior">${I('left')}</button><span>${mlabel(mesSel)}</span><button class="chev" id="bn" aria-label="próximo mês">${I('right')}</button></div><button class="ib" id="bg" aria-label="horizonte"><div class="gi"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></button></div>
+    hd.innerHTML=`<div class="top"><button class="ib" id="bh" aria-label="hoje"><div class="cal">${new Date().getDate()}</div></button><div class="mes"><button class="chev" id="bp" aria-label="mês anterior">${I('left')}</button><span>${mlabel(mesSel)}</span><button class="chev" id="bn" aria-label="próximo mês">${I('right')}</button></div><button class="ib" id="bg" aria-label="${giTitle()}"><div class="gi">${giCells()}</div></button></div>
     <div class="ch"><span>dia</span><div class="pill"><span class="pi ic t-${filtro}">${I(filtro,14)}</span><button class="pb" id="ft" aria-label="mostrar">${(f=>f[2]||f[1])(FILT.find(f=>f[0]===filtro))}</button><span class="cv">${I('down',16)}</span></div><span>saldos</span></div>`;
     $('#ft').onclick=()=>{open_(`<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 4px 12px"><b style="font-size:22px">mostrar</b><button class="ib" id="mx" aria-label="fechar">${I('x',22)}</button></div>${FILT.map(f=>`<button class="mo ${f[0]===filtro?'on':''}" data-f="${f[0]}"><span class="ic t-${f[0]}">${I(f[0],18)}</span>${f[1]}</button>`).join('')}`);$('#mx').onclick=close_;
       document.querySelectorAll('#sh .mo').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;close_();render()})};
