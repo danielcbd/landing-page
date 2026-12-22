@@ -346,6 +346,15 @@ function toast(m,undo){clearTimeout(tt);document.querySelectorAll('.toast').forE
 function comDesfazer(msg,fn){const snap=JSON.stringify(S);fn();inv();render();toast(msg,()=>{S=JSON.parse(snap);inv();render()})}
 function open_(h){clearTimeout(tt);document.querySelectorAll('.toast').forEach(e=>e.remove());$('#sh').innerHTML='<div class="grab"></div>'+h;requestAnimationFrame(()=>requestAnimationFrame(()=>$('#md').classList.add('on')))}
 function close_(){$('#md').classList.remove('on')}
+(function(){const sh=$('#sh'),md=$('#md');let y0=0,dy=0,t0=0,pode=false,arrasta=false;
+  sh.addEventListener('touchstart',e=>{if(!md.classList.contains('on')||e.touches.length!==1)return;y0=e.touches[0].clientY;dy=0;t0=Date.now();pode=sh.scrollTop<=0;arrasta=false},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(!pode)return;dy=e.touches[0].clientY-y0;
+    if(dy>8&&sh.scrollTop<=0){arrasta=true;sh.style.transition='none';sh.style.transform='translateY('+dy+'px)';md.style.transition='none';md.style.opacity=String(Math.max(.25,1-dy/500));if(e.cancelable)e.preventDefault()}
+    else if(!arrasta&&dy<0)pode=false},{passive:false});
+  const fim=()=>{if(!arrasta)return;arrasta=false;pode=false;const v=dy/Math.max(1,Date.now()-t0),fechar=dy>110||(dy>40&&v>.6);
+    sh.style.transition='';sh.style.transform='';md.style.transition='';md.style.opacity='';
+    if(fechar){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();close_()}};
+  sh.addEventListener('touchend',fim);sh.addEventListener('touchcancel',fim)})();
 $('#md').onclick=e=>{if(e.target.id==='md')close_()};
 const fcSel=l=>S.contas.length?`<div class="mut" style="margin-top:8px;font-size:12px">Conta que paga esta fatura</div><div class="sel hasic" style="margin-top:4px"><span class="si">${contaOf(l.contaId)?bk(contaOf(l.contaId).banco,24):bk('outro',24)}</span><select data-fc="${l.fkey}" aria-label="Conta que paga a fatura"><option value="">Sem conta</option>${S.contas.map(z=>`<option value="${z.id}" ${String(z.id)===contaKey(l.contaId)?'selected':''}>${esc(z.nome)}</option>`).join('')}</select><span class="cv">${I('down',16)}</span></div>`:'';
 function faturasTop(k){const x=proj().find(y=>y.k===k);if(!x)return '';const f=x.its.filter(l=>l.fatura);if(!f.length||!S.contas.length)return '';
