@@ -31,7 +31,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:env(safe
 .dg{display:grid;grid-template-columns:54px 1fr 44%;border-top:1px solid var(--line);transition:background .15s}
 .dg:active{background:#ffffff08}
 .dc{grid-column:1;position:relative;background:var(--bg2);display:flex;align-items:flex-start;justify-content:center;padding-top:10px;font-weight:600;font-size:16px}
-.dc.hoje{background:#f4f5f7;color:#111}.dc.past:after{content:"";position:absolute;top:0;right:0;border-top:20px solid #2f7a3a;border-left:20px solid transparent}
+.dc.hoje{background:#f4f5f7;color:#111}.dc{cursor:pointer;-webkit-tap-highlight-color:transparent}.dc.ok:after{content:"";position:absolute;top:0;right:0;border-top:24px solid #2f7a3a;border-left:24px solid transparent}.dc.ok:before{content:"";position:absolute;top:3px;right:3px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) scale(.8);z-index:1}
 .vt{grid-column:2;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 12px;height:38px;border-bottom:1px solid var(--line2)}
 .vt .z{color:#4a505b}
 .sc{grid-column:3;color:#fff;text-align:right;padding:0 14px;font-size:15px;font-weight:600;display:flex;justify-content:flex-end}
@@ -167,7 +167,7 @@ function tagsUI(){
   $('#tgn').onclick=()=>abre(null);
   box.querySelectorAll('[data-te]').forEach(b=>b.onclick=()=>abre(S.tags.find(x=>x.id===b.dataset.te)));
   box.querySelectorAll('[data-td]').forEach(b=>b.onclick=()=>{const id=b.dataset.td;comDesfazer('Tag apagada',()=>{S.tags=S.tags.filter(x=>x.id!==id);S.lancs.forEach(l=>{if(l.tags)l.tags=l.tags.filter(x=>x!==id)});S.compras.forEach(c=>{if(c.tags)c.tags=c.tags.filter(x=>x!==id)})})})}
-function norm(){S.cartoes=S.cartoes||[];S.compras=S.compras||[];S.tags=S.tags||[];S.contas=S.contas||[];S.transf=S.transf||[];S.fatConta=S.fatConta||{}}
+function norm(){S.cartoes=S.cartoes||[];S.compras=S.compras||[];S.tags=S.tags||[];S.contas=S.contas||[];S.transf=S.transf||[];S.fatConta=S.fatConta||{};S.conc=S.conc||{}}
 const contaOf=id=>(S.contas||[]).find(c=>String(c.id)===String(id));
 const contaKey=id=>contaOf(id)?String(id):'';
 const contaNome=id=>{const c=contaOf(id);return c?c.nome:''};
@@ -255,8 +255,9 @@ function render(){
     const tp=filtro==='todas'?Object.keys(TIPOS):[filtro],h=hoje();
     main.innerHTML=(velho?`<div class="blk" style="margin:10px 12px;padding:12px 14px;color:#f0c14b;font-size:13px">${S.ultimoBackup?'Último backup em '+br(S.ultimoBackup):'Você ainda não fez backup'}. Menu &gt; Salvar backup.</div>`:'')+
     proj().filter(x=>x.k.startsWith(mesSel)).map(x=>{const n=tp.length;
-      return `<div class="dg" data-k="${x.k}" ${x.k===h?'id="hoje"':''}><div class="dc ${x.k===h?'hoje':x.k<h?'past':''}" style="grid-row:1/span ${n}">${x.d.getDate()}</div>${tp.map((t,j)=>`<div class="vt" style="grid-row:${j+1}">${ico(t,!x.t[t])}<span class="${x.t[t]?'':'z'}">${R(x.t[t])}</span></div>`).join('')}<div class="sc ${n===1?'one':'grp'} ${sc(x.k,x.saldo)}" style="grid-row:1/span ${n}">${R(x.saldo)}</div></div>`}).join('');
+      return `<div class="dg" data-k="${x.k}" ${x.k===h?'id="hoje"':''}><div class="dc ${x.k===h?'hoje':''} ${(S.conc||{})[x.k]?'ok':''}" role="button" aria-label="conciliar dia" style="grid-row:1/span ${n}">${x.d.getDate()}</div>${tp.map((t,j)=>`<div class="vt" style="grid-row:${j+1}">${ico(t,!x.t[t])}<span class="${x.t[t]?'':'z'}">${R(x.t[t])}</span></div>`).join('')}<div class="sc ${n===1?'one':'grp'} ${sc(x.k,x.saldo)}" style="grid-row:1/span ${n}">${R(x.saldo)}</div></div>`}).join('');
     main.querySelectorAll('.dg').forEach(e=>e.onclick=()=>diaSheet(e.dataset.k));
+    main.querySelectorAll('.dg .dc').forEach(c=>c.onclick=ev=>{ev.stopPropagation();norm();const k=c.parentElement.dataset.k;if(S.conc[k])delete S.conc[k];else S.conc[k]=1;save();c.classList.toggle('ok',!!S.conc[k]);if(navigator.vibrate)navigator.vibrate(8)});
     if(mesSel===cur&&!window.__scrolled){window.__scrolled=1;const e=$('#hoje');if(e)setTimeout(()=>e.scrollIntoView({block:'center'}),30)}
   }
   if(view==='horizonte'){
