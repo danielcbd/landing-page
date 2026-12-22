@@ -119,13 +119,20 @@ body.dsk-s{overflow:hidden}@media (min-width:900px){html{color-scheme:dark}}
  .sheet{width:min(520px,92vw);max-height:88vh;border-radius:20px;transform:translateY(24px) scale(.98);opacity:0;transition:transform .25s var(--ease),opacity .2s}.md.on .sheet{transform:none;opacity:1}
  .toast{left:212px;right:12px;bottom:16px}
 }
+#lg{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;padding:24px 20px;overflow:auto}#lg.on{display:flex}
+.lgc{width:min(400px,100%);margin:auto}.lgc h1{font-size:30px;margin:0 0 8px;letter-spacing:-.4px}
+.seg{display:flex;background:var(--sf);border-radius:12px;padding:4px;margin:18px 0 4px}.seg button{flex:1;border:0;background:none;padding:10px;border-radius:9px;font-weight:600;color:var(--mut)}.seg button.on{background:var(--bg);color:var(--tx)}
+.lgm{min-height:20px;font-size:13.5px;margin:12px 0 0;line-height:1.45}.lgm.er{color:#ff8a8a}.lgm.ok{color:#7fe6b1}
+.chk{display:flex!important;gap:10px;align-items:flex-start;font-size:13px;color:var(--mut);margin:14px 0 0!important}.chk input{width:20px;height:20px;flex:none;margin:0;padding:0}.chk a{color:#ffb27d}
+.soc{display:flex;flex-direction:column;gap:8px;margin-top:16px}.soc .mut{text-align:center;font-size:13px}
 </style></head><body>
 <header id="hd"></header>
 <main id="main"></main>
 <nav id="nav"></nav>
 <div class="md" id="md"><div class="sheet" id="sh"></div></div>
+<div id="lg"></div>
 <script>
-const K='saldos.v1',$=s=>document.querySelector(s);
+let K='saldos.v1';const $=s=>document.querySelector(s);
 const FILT=[['entrada','entradas'],['saida','saídas'],['diario','diários'],['economia','economias'],['cartao','gastos com cartão','cartão'],['todas','todas']];
 const TIPOS={entrada:['Entradas','Entrada',1],saida:['Saídas','Saída',-1],diario:['Diários','Diário',-1],economia:['Economias','Economia',-1]};
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],REC={nenhuma:'uma vez',diaria:'todo dia',semanal:'toda semana',mensal:'todo mês'};
@@ -139,9 +146,23 @@ const bk=(k,s=28)=>{const b=BANCOS[k];if(!b||!b.t)return `<span class="bk" style
   return `<span class="bk" style="width:${s}px;height:${s}px;background:${b.bg};color:${b.fg};font-size:${fs}px;${b.bd?'box-shadow:inset 0 0 0 1px '+b.bd:''}">${b.t}</span>`};
 const bancoSel=(id,v)=>`<select id="${id}">${Object.entries(BANCOS).map(([k,b])=>`<option value="${k}" ${k===v?'selected':''}>${b.n}</option>`).join('')}</select>`;
 const bancoDe=id=>{const z=S.cartoes.find(q=>q.id==id);return z?z.banco:'outro'};
+const SB_URL='https://chlbamkqouwkufwlqfqz.supabase.co',SB_KEY='sb_publishable_U5R5pxsm0E8ujpnQ3oiTmw_uNFr_Ugf',LK='saldos.local',SK='saldos.auth';
+const SY={on:false,v:0,t:null,busy:false,rf:null,estado:'',meta:{base:null,dirty:false,last:null,synced:null}};
+let SESS=null,AUTHMSG='',RECOV=false;
+const jwt=t=>{try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch(e){return null}};
+(function(){
+  const h=new URLSearchParams(location.hash.replace(/^#/,''));
+  if(h.get('access_token')){const p=jwt(h.get('access_token'));
+    if(p&&p.sub){SESS={at:h.get('access_token'),rt:h.get('refresh_token')||'',exp:(p.exp||0)*1000,uid:p.sub,email:p.email||''};localStorage.setItem(SK,JSON.stringify(SESS));localStorage.removeItem(LK);RECOV=h.get('type')==='recovery'}
+    history.replaceState(null,'',location.pathname+location.search)}
+  else if(h.get('error_description')){AUTHMSG=h.get('error_description').replace(/\+/g,' ');history.replaceState(null,'',location.pathname+location.search)}
+  if(!SESS){try{SESS=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}}
+  if(SESS&&!SESS.uid)SESS=null;
+  if(SESS)K='saldos.u.'+SESS.uid;
+})();
 let S=JSON.parse(localStorage.getItem(K)||'null')||{ini:0,dataIni:iso(new Date()),limite:500,lancs:[]};
 let view='saldos',filtro='entrada',mesSel=null,cache=null,lastView=null,filtroTag='';
-function save(){localStorage.setItem(K,JSON.stringify(S))}
+function save(){localStorage.setItem(K,JSON.stringify(S));if(SESS&&SY.on){SY.v++;SY.meta.dirty=true;SY.meta.last=new Date().toISOString();metaSave();syncSoon()}}
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function pd(s){const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)}
 function dn(s){const[a,b,c]=s.split('-').map(Number);return Math.round(Date.UTC(a,b-1,c)/864e5)}
@@ -235,7 +256,7 @@ function proj(){
     let w=0;for(let i=0;i<a;i++){w=Math.round((w+(out[i].nc[key]||0))*100)/100;out[i].sc[key]=w}})
   return cache=out}
 function inv(){cache=null;save();agendaSync()}
-const AK='saldos.avisos';
+const AK='saldos.avisos'+(SESS?'.'+SESS.uid:'');
 function avisosCfg(){let a={};try{a=JSON.parse(localStorage.getItem(AK)||'{}')}catch(e){}
   a.url=a.url||'';a.tipos=Object.assign({saida:true,fatura:true,diario:false,economia:false},a.tipos||{});return a}
 function avisosSave(a){localStorage.setItem(AK,JSON.stringify(a))}
@@ -343,7 +364,7 @@ function render(){
     main.querySelectorAll('.lr').forEach(e=>e.onclick=()=>e.dataset.tid?form(null,null,null,S.transf.find(z=>z.id==e.dataset.tid)):e.dataset.cid?form(null,null,S.compras.find(z=>z.id==e.dataset.cid)):form(null,S.lancs.find(z=>z.id==e.dataset.id)))}
   if(view==='menu'){
     hd.innerHTML='<div class="top"><h1>menu</h1></div>';
-    main.innerHTML=`<div class="wrap"><div class="sec">Contas</div><div class="blk"><div id="al"></div></div>
+    main.innerHTML=`<div class="wrap">${contaSec()}<div class="sec">Contas</div><div class="blk"><div id="al"></div></div>
     <div class="blk" style="padding-bottom:14px"><label>Banco ou carteira</label><div class="sel hasic"><span class="si" id="abi"></span>${bancoSel('ab','inter')}<span class="cv">${I('down',16)}</span></div><label>Nome da conta (opcional)</label><input id="an" placeholder="Ex.: Banco do Brasil, Cartão Flash"><label>Saldo inicial da conta (R$)</label><input id="ai" type="number" step="0.01" inputmode="decimal" placeholder="0,00"><button class="btn" id="as">Adicionar conta</button></div>
     <div class="sec">Tags</div><div class="blk"><div id="tgl"></div><div id="tge" style="display:none;padding-bottom:12px"></div><button class="btn s" id="tgn" style="margin:6px 0 12px">Nova tag</button></div><div class="sec">Cartões de crédito</div><div class="blk"><div id="cl"></div></div>
     <div class="blk" style="padding-bottom:14px"><label>Banco</label><div class="sel hasic"><span class="si" id="cbi"></span>${bancoSel('cb','nubank')}<span class="cv">${I('down',16)}</span></div><label>Nome do cartão (opcional)</label><input id="cn" placeholder="Ex.: Nubank Ultravioleta">${S.contas.length?`<label>Fatura paga com a conta</label><div class="sel"><select id="cc"><option value="">Sem conta</option>${S.contas.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select><span class="cv">${I('down',16)}</span></div>`:''}<div style="display:flex;gap:10px"><div style="flex:1"><label>Fecha no dia</label><input id="cf" type="number" min="1" max="31" inputmode="numeric" placeholder="5"></div><div style="flex:1"><label>Vence no dia</label><input id="cv" type="number" min="1" max="31" inputmode="numeric" placeholder="12"></div></div><button class="btn" id="cs">Adicionar cartão</button></div>
@@ -356,7 +377,7 @@ function render(){
     <div class="sec">Importar lançamentos (CSV)</div><div class="blk" style="padding-bottom:14px"><p class="mut" style="margin:12px 0 0">Importe uma planilha salva como CSV. O app mostra o que vai entrar, você confere e confirma. Colunas: <b>nome, valor, data</b> (obrigatórias) e, se quiser, <b>tipo, condicao, parcela_atual, parcelas, modalidade, cartao, conta, tags</b>. Para parcelado, o valor é o <b>de cada parcela</b>.</p>
     <button class="btn" id="cim">Escolher arquivo CSV</button><button class="btn s" id="cmod">Baixar modelo de planilha</button><input id="cfi" type="file" accept=".csv,.txt,text/csv,text/plain" hidden></div>
     <div class="sec">Backup</div><div class="blk" style="padding-bottom:14px"><p class="mut">Seus dados ficam só neste aparelho. ${S.ultimoBackup?'Último backup: '+br(S.ultimoBackup)+'.':'Você ainda não fez backup.'}</p><button class="btn" id="ex">Salvar backup (Drive, e-mail...)</button><p class="mut">Abre o menu de compartilhar do celular. Escolha "Drive" para guardar na nuvem.</p><button class="btn s" id="im">Restaurar de um arquivo</button><input id="fi" type="file" accept=".json,application/json" hidden><button class="btn r" id="ap">Apagar tudo</button></div></div>`;
-    contasUI();cartoesUI();
+    contasUI();cartoesUI();contaUI();
     const lerAv=()=>{const a=avisosCfg();a.url=$('#av1').value.trim();document.querySelectorAll('[data-av]').forEach(c=>a.tipos[c.dataset.av]=c.checked);return a};
     $('#avs').onclick=async()=>{const a=lerAv();avisosSave(a);if(!a.url){$('#avst').innerHTML=avisosStatus(a);toast('Avisos desligados');return}
       toast('Enviando...');const r=await enviarAgenda(false);toast(r.ok?'Avisos salvos':'Salvei, mas o envio falhou')};
@@ -615,6 +636,134 @@ function form(dia,l,c,t){
     if(!edit)S.ultTipo=st.tipo;
     inv();close_();render();toast(edit?'Salvo':'Adicionado',()=>{S=JSON.parse(snap);inv();render()})};
   if(!edit){const e=$('#f2');if(e)e.focus({preventScroll:true});setTimeout(()=>{const e=$('#f2');if(e&&$('#md').classList.contains('on'))e.focus({preventScroll:true})},340)}}
-navInit();render();setTimeout(()=>agendaSync(true),1500);
+/* ---------- login e sincronizacao (Supabase) ---------- */
+const enc=encodeURIComponent,HDR={apikey:SB_KEY,'Content-Type':'application/json'},sig=()=>AbortSignal.timeout?AbortSignal.timeout(15000):undefined;
+const redir=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const fmtDT=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+hhmm(t)};
+function metaLoad(){try{Object.assign(SY.meta,JSON.parse(localStorage.getItem('saldos.m.'+SESS.uid)||'{}'))}catch(e){}}
+function metaSave(){if(SESS)localStorage.setItem('saldos.m.'+SESS.uid,JSON.stringify(SY.meta))}
+function ov(h){const e=$('#lg');e.innerHTML='<div class="lgc">'+h+'</div>';e.classList.add('on')}
+function ovOff(){const e=$('#lg');e.classList.remove('on');e.innerHTML=''}
+function ask(titulo,texto,botoes){return new Promise(res=>{ov(`<h1 style="font-size:22px">${esc(titulo)}</h1><p class="mut" style="line-height:1.5">${texto}</p>${botoes.map((b,i)=>`<button class="btn ${i?'s':''}" data-i="${i}">${esc(b)}</button>`).join('')}`);$('#lg').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ovOff();res(+b.dataset.i)})})}
+function errPt(st,d){const c=(d&&(d.error_code||d.code))||'',m=String((d&&(d.msg||d.message||d.error_description))||'').toLowerCase();
+  if(c==='invalid_credentials'||m.includes('invalid login'))return 'E-mail ou senha incorretos.';
+  if(c==='email_not_confirmed'||m.includes('not confirmed'))return 'Confirme seu e-mail antes de entrar: procure a mensagem de confirmação na caixa de entrada.';
+  if(st===429||c.includes('rate_limit')||m.includes('rate limit'))return 'Muitas tentativas ou e-mails enviados. Aguarde alguns minutos e tente de novo.';
+  if(c==='same_password'||m.includes('different from the old'))return 'A nova senha precisa ser diferente da atual.';
+  if(c==='user_already_exists')return 'Este e-mail já tem conta. Use Entrar.';
+  if(c==='weak_password'||m.includes('password'))return 'Senha fraca ou inválida. Use pelo menos 8 caracteres.';
+  return 'Não deu certo ('+st+'). Tente de novo.'}
+function entrou(d,em){const p=jwt(d.access_token);if(!p||!p.sub)throw new Error('token');
+  localStorage.setItem(SK,JSON.stringify({at:d.access_token,rt:d.refresh_token||'',exp:Date.now()+(d.expires_in||3600)*1000,uid:p.sub,email:p.email||em||''}));localStorage.removeItem(LK);location.reload()}
+async function provedores(){try{const r=await fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY},signal:sig()});return (await r.json()).external||{}}catch(e){return {}}}
+function loginUI(msg,tipo){
+  let modo='in';const fl=sessionStorage.getItem('saldos.msg');
+  if(fl){sessionStorage.removeItem('saldos.msg');msg=msg||fl;tipo=tipo||'ok'}if(AUTHMSG&&!msg){msg=AUTHMSG;tipo='er'}
+  ov(`<h1>Saldos</h1><p class="mut" style="margin:0;line-height:1.5">Entre para ver seus lançamentos em qualquer aparelho.</p>
+  <div class="seg"><button type="button" data-m="in" class="on">Entrar</button><button type="button" data-m="up">Criar conta</button></div>
+  <form id="lgf" novalidate><label>E-mail</label><input id="lge" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" inputmode="email"><label>Senha</label><input id="lgp" type="password" autocomplete="current-password"><div id="lgx"></div><div id="lgm" class="lgm"></div><button class="btn" id="lgb" type="submit">Entrar</button></form>
+  <button class="lnk" id="lgr" type="button" style="margin-top:14px;padding-left:0">Esqueci a senha</button><div id="lgs"></div>
+  <button class="lnk" id="lgl" type="button" style="margin-top:18px;display:block;padding-left:0">Usar sem conta (só neste aparelho)</button>`);
+  const say=(t,k)=>{const m=$('#lgm');m.textContent=t||'';m.className='lgm '+(k||'')};if(msg)say(msg,tipo);
+  document.querySelectorAll('.seg [data-m]').forEach(b=>b.onclick=()=>{modo=b.dataset.m;document.querySelectorAll('.seg [data-m]').forEach(x=>x.classList.toggle('on',x===b));
+    $('#lgb').textContent=modo==='in'?'Entrar':'Criar conta';$('#lgr').style.display=modo==='in'?'':'none';$('#lgp').autocomplete=modo==='in'?'current-password':'new-password';
+    $('#lgx').innerHTML=modo==='up'?'<label class="chk"><input type="checkbox" id="lgt"><span>Li e concordo com a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>. Use pelo menos 8 caracteres na senha.</span></label>':'';say('')});
+  $('#lgf').onsubmit=async ev=>{ev.preventDefault();const em=$('#lge').value.trim().toLowerCase(),pw=$('#lgp').value;
+    if(!/^\S+@\S+\.\S+$/.test(em))return say('Informe um e-mail válido.','er');if(!pw)return say('Informe a senha.','er');
+    if(modo==='up'){if(pw.length<8)return say('Use uma senha com pelo menos 8 caracteres.','er');if(!$('#lgt').checked)return say('Para criar a conta, aceite a Política de Privacidade.','er')}
+    const b=$('#lgb');b.disabled=true;say('Aguarde...');
+    try{const r=await fetch(SB_URL+(modo==='in'?'/auth/v1/token?grant_type=password':'/auth/v1/signup?redirect_to='+enc(redir())),{method:'POST',headers:HDR,body:JSON.stringify({email:em,password:pw}),signal:sig()});
+      const d=await r.json().catch(()=>({}));if(!r.ok){say(errPt(r.status,d),'er');return}
+      if(d.access_token)entrou(d,em);else say('Enviamos um e-mail de confirmação para '+em+'. Abra o link para ativar a conta e depois entre. Se você já tem conta, use Entrar.','ok')
+    }catch(e){say('Sem conexão. Verifique a internet e tente de novo.','er')}finally{b.disabled=false}};
+  $('#lgr').onclick=async()=>{const em=$('#lge').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em))return say('Digite seu e-mail acima e toque em "Esqueci a senha".','er');
+    try{const r=await fetch(SB_URL+'/auth/v1/recover?redirect_to='+enc(redir()),{method:'POST',headers:HDR,body:JSON.stringify({email:em}),signal:sig()});
+      say(r.status===429?errPt(429):'Se este e-mail tiver conta, enviamos um link para redefinir a senha.',r.status===429?'er':'ok')}catch(e){say('Sem conexão. Verifique a internet e tente de novo.','er')}};
+  $('#lgl').onclick=()=>{localStorage.setItem(LK,'1');location.reload()};
+  provedores().then(ex=>{const L=[['google','Google'],['azure','Microsoft'],['apple','Apple']].filter(([k])=>ex[k]);const el=$('#lgs');if(!L.length||!el)return;
+    el.innerHTML='<div class="soc"><div class="mut">ou entre com</div>'+L.map(([k,n])=>`<button class="btn s" type="button" data-p="${k}" style="margin:0">${n}</button>`).join('')+'</div>';
+    el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{location.href=SB_URL+'/auth/v1/authorize?provider='+b.dataset.p+(b.dataset.p==='azure'?'&scopes=email':'')+'&redirect_to='+enc(redir())})})}
+function novaSenhaUI(cancelavel){
+  ov(`<h1 style="font-size:22px">${cancelavel&&!RECOV?'Alterar senha':'Definir nova senha'}</h1><form id="nsf" novalidate><label>Nova senha (mínimo 8 caracteres)</label><input id="nsp" type="password" autocomplete="new-password"><div id="lgm" class="lgm"></div><button class="btn" type="submit">Salvar senha</button></form><button class="lnk" id="nsc" type="button" style="margin-top:14px;padding-left:0">${RECOV?'Agora não':'Cancelar'}</button>`);
+  const say=(t,k)=>{const m=$('#lgm');m.textContent=t||'';m.className='lgm '+(k||'')};$('#nsc').onclick=()=>{RECOV=false;ovOff()};
+  $('#nsf').onsubmit=async ev=>{ev.preventDefault();const pw=$('#nsp').value;if(pw.length<8)return say('Use pelo menos 8 caracteres.','er');say('Aguarde...');
+    try{const r=await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:pw})});const d=await r.json().catch(()=>({}));if(!r.ok)return say(errPt(r.status,d),'er');RECOV=false;ovOff();toast('Senha alterada')}catch(e){say('Sem conexão. Tente de novo.','er')}}}
+async function tok(){
+  if(!SESS)return null;if(SESS.exp-Date.now()>60000)return SESS.at;if(SY.rf)return SY.rf;
+  SY.rf=(async()=>{try{const r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:HDR,body:JSON.stringify({refresh_token:SESS.rt}),signal:sig()});
+    if(r.status>=400&&r.status<500&&r.status!==429){authLost();return null}if(!r.ok)throw new Error('http '+r.status);
+    const d=await r.json(),p=jwt(d.access_token);if(!p||p.sub!==SESS.uid){authLost();return null}
+    SESS={at:d.access_token,rt:d.refresh_token||SESS.rt,exp:Date.now()+(d.expires_in||3600)*1000,uid:SESS.uid,email:SESS.email};localStorage.setItem(SK,JSON.stringify(SESS));return SESS.at}finally{SY.rf=null}})();
+  return SY.rf}
+function authLost(){localStorage.removeItem(SK);SESS=null;SY.on=false;loginUI('Sua sessão expirou. Entre novamente.','er')}
+async function api(path,o={}){for(let i=0;i<2;i++){const t=await tok();if(!t)throw new Error('auth');
+  const r=await fetch(SB_URL+path,{...o,signal:sig(),headers:{...HDR,Authorization:'Bearer '+t,...(o.headers||{})}});
+  if(r.status===401&&i===0){SESS.exp=0;continue}if(r.status===401){authLost();throw new Error('auth')}return r}}
+async function remoteGet(){const r=await api('/rest/v1/dados?select=conteudo,atualizado_em&user_id=eq.'+SESS.uid);if(!r.ok)throw new Error('http '+r.status);const a=await r.json();return a[0]||null}
+const normIn=o=>{const b=Object.assign({ini:0,dataIni:iso(new Date()),limite:500,lancs:[]},o&&typeof o==='object'?o:{});if(!Array.isArray(b.lancs))b.lancs=[];return b};
+function adopt(row){S=normIn(row.conteudo);localStorage.setItem(K,JSON.stringify(S));SY.meta.base=row.atualizado_em;SY.meta.dirty=false;SY.meta.synced=new Date().toISOString();metaSave();cache=null}
+const syncTxt=()=>SY.estado==='offline'?(SY.meta.dirty?'Sem conexão: alterações pendentes':'Sem conexão'):SY.meta.dirty?'Enviando alterações...':SY.meta.synced?'Sincronizado às '+hhmm(SY.meta.synced):'Sincronizado';
+const updateSt=()=>{const e=$('#sy');if(e)e.textContent=syncTxt()};
+const syncSoon=()=>{clearTimeout(SY.t);SY.t=setTimeout(push,1200);updateSt()};
+async function resolveConflict(row){
+  const i=await ask('Os dados mudaram em outro aparelho',`Este aparelho tem alterações que ainda não foram enviadas (última: ${SY.meta.last?fmtDT(SY.meta.last):'sem data'}) e a nuvem foi alterada depois (${fmtDT(row.atualizado_em)}). Escolha qual versão manter. A outra será descartada.`,['Usar a versão da nuvem','Manter a deste aparelho']);
+  SY.on=true;if(i===0)adopt(row);else{SY.meta.base=row.atualizado_em;metaSave();await push()}}
+async function conflitoRemoto(){try{const row=await remoteGet();if(!row){SY.meta.base=null;metaSave();return push()}await resolveConflict(row);render()}catch(e){if(e.message!=='auth')SY.estado='offline'}}
+async function push(){
+  if(!SESS||!SY.on||SY.busy)return;clearTimeout(SY.t);SY.busy=true;const v0=SY.v;let conf=false;
+  try{const now=new Date().toISOString(),body={conteudo:S,atualizado_em:now};let r;
+    if(SY.meta.base)r=await api('/rest/v1/dados?user_id=eq.'+SESS.uid+'&atualizado_em=eq.'+enc(SY.meta.base),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(body)});
+    else r=await api('/rest/v1/dados',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({user_id:SESS.uid,...body})});
+    if(r.status===409)conf=true;else{if(!r.ok)throw new Error('http '+r.status);const rows=await r.json();
+      if(!rows.length)conf=true;else{SY.meta.base=rows[0].atualizado_em;SY.meta.dirty=SY.v!==v0;SY.meta.synced=now;SY.estado='';metaSave();if(SY.meta.dirty)syncSoon()}}
+  }catch(e){if(e.message!=='auth')SY.estado='offline'}finally{SY.busy=false;updateSt()}
+  if(conf)await conflitoRemoto()}
+async function pull(){
+  if(!SESS||!SY.on||SY.busy||SY.meta.dirty||$('#md').classList.contains('on')||$('#lg').classList.contains('on'))return;SY.busy=true;
+  try{const row=await remoteGet();SY.estado='';if(row&&row.atualizado_em!==SY.meta.base){adopt(row);render();toast('Dados atualizados de outro aparelho')}else{SY.meta.synced=new Date().toISOString();metaSave()}}
+  catch(e){if(e.message!=='auth')SY.estado='offline'}finally{SY.busy=false;updateSt()}}
+async function syncNow(){SY.estado='';if(SY.meta.dirty)await push();else await pull();updateSt();return SY.estado!=='offline'}
+function legacy(){try{const o=JSON.parse(localStorage.getItem('saldos.v1')||'null');if(!o)return null;const n=(o.lancs||[]).length+(o.compras||[]).length+(o.contas||[]).length;return n>0?{o,n}:null}catch(e){return null}}
+async function syncInit(){
+  let row;try{row=await remoteGet()}catch(e){if(e.message==='auth')return false;SY.on=true;SY.estado='offline';return true}
+  SY.on=true;const tem=localStorage.getItem(K)!==null;
+  if(!row){
+    if(!tem){const lg=legacy();if(lg&&!localStorage.getItem('saldos.migrado')){const i=await ask('Dados encontrados neste aparelho',`Há ${lg.n} itens (lançamentos, compras e contas) salvos neste aparelho, de antes do login. Importar para a conta ${esc(SESS.email)}?`,['Importar para minha conta','Começar do zero']);
+      if(i===0){S=normIn(lg.o);localStorage.setItem(K,JSON.stringify(S));localStorage.setItem('saldos.migrado',SESS.uid);SY.meta.dirty=true}}}
+    else SY.meta.dirty=true;
+    SY.meta.base=null}
+  else if(SY.meta.dirty){if(row.atualizado_em!==SY.meta.base)await resolveConflict(row)}
+  else adopt(row);
+  metaSave();if(SY.meta.dirty)push();return true}
+function limpaLocal(uid){localStorage.removeItem('saldos.u.'+uid);localStorage.removeItem('saldos.m.'+uid);localStorage.removeItem('saldos.avisos.'+uid);localStorage.removeItem(SK)}
+function contaSec(){
+  if(!SESS)return `<div class="sec">Conta</div><div class="blk" style="padding-bottom:14px"><p class="mut">Você está usando o app sem conta: os dados ficam só neste aparelho.</p><button class="btn" id="cin">Entrar ou criar conta</button></div>`;
+  return `<div class="sec">Conta e sincronização</div><div class="blk" style="padding-bottom:14px"><div class="tot"><span>E-mail</span><span style="overflow-wrap:anywhere;text-align:right">${esc(SESS.email)}</span></div><div class="tot"><span>Nuvem</span><span id="sy">${syncTxt()}</span></div><button class="btn" id="csy">Sincronizar agora</button><button class="btn s" id="cpw">Alterar senha</button><button class="btn s" id="cso">Sair</button><button class="btn s" id="cdl" style="color:#ff6b6b">Excluir minha conta e dados</button></div>`}
+function contaUI(){
+  if(!SESS){$('#cin').onclick=()=>{localStorage.removeItem(LK);location.reload()};return}
+  $('#csy').onclick=async()=>{toast('Sincronizando...');const ok=await syncNow();toast(ok?'Sincronizado':'Sem conexão: tento de novo em seguida')};
+  $('#cpw').onclick=()=>novaSenhaUI(true);
+  $('#cso').onclick=()=>{open_(`<b style="font-size:17px">Sair da conta?</b><p class="mut" style="line-height:1.5">Seus dados continuam salvos na nuvem. Os dados guardados neste aparelho serão removidos ao sair.</p><button class="btn" id="s1">Sair</button><button class="btn s" id="s0">Cancelar</button>`);
+    $('#s0').onclick=close_;$('#s1').onclick=async()=>{$('#s1').disabled=true;if(SY.meta.dirty)await push();
+      if(SY.meta.dirty&&!confirm('Há alterações que ainda não foram enviadas para a nuvem. Sair agora vai perdê-las. Sair mesmo?')){close_();return}
+      try{const t=await tok();if(t)await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{...HDR,Authorization:'Bearer '+t},signal:sig()})}catch(e){}
+      const u=SESS.uid;limpaLocal(u);location.reload()}};
+  $('#cdl').onclick=()=>{open_(`<b style="font-size:17px">Excluir conta e dados?</b><p class="mut" style="line-height:1.5">Isto apaga o seu login e todos os seus lançamentos da nuvem e deste aparelho. Não dá para desfazer. Se quiser guardar uma cópia, faça antes o backup em Menu &gt; Backup.</p><button class="btn" id="d1" style="background:#c0392b;color:#fff">Excluir tudo</button><button class="btn s" id="d0">Cancelar</button>`);
+    $('#d0').onclick=close_;$('#d1').onclick=async()=>{$('#d1').disabled=true;const u=SESS.uid;
+      try{let r=await api('/rest/v1/rpc/excluir_minha_conta',{method:'POST',body:'{}'}),msg='Conta e dados excluídos.';
+        if(r.status===404){r=await api('/rest/v1/dados?user_id=eq.'+u,{method:'DELETE'});msg='Seus dados foram apagados da nuvem. A exclusão do login em si precisa ser feita pelo administrador.'}
+        if(!r.ok&&r.status!==204)throw new Error('http '+r.status);
+        limpaLocal(u);sessionStorage.setItem('saldos.msg',msg);location.reload()
+      }catch(e){$('#d1').disabled=false;toast(e.message==='auth'?'Sessão expirada':'Não consegui excluir agora. Tente de novo')}}}}
+async function boot(){
+  if(!SESS&&localStorage.getItem(LK)!=='1'){loginUI();return}
+  navInit();
+  if(SESS){metaLoad();ov('<h1 style="font-size:22px">Saldos</h1><p class="mut">Sincronizando seus dados...</p>');if(!await syncInit())return;ovOff()}
+  render();setTimeout(()=>agendaSync(true),1500);if(RECOV&&SESS)novaSenhaUI(true);
+  document.addEventListener('visibilitychange',()=>{if(!SESS||!SY.on)return;if(SY.meta.dirty)push();else if(!document.hidden)pull()});
+  addEventListener('online',()=>{if(SESS&&SY.on){SY.estado='';SY.meta.dirty?push():pull()}});
+  setInterval(()=>{if(SESS&&SY.on&&!document.hidden)SY.meta.dirty?push():pull()},60000)}
+boot();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
