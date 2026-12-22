@@ -626,7 +626,12 @@ function form(dia,l,c,t,ocd){
     b.onpointerdown=e=>{e.preventDefault();setNp(st.np+d);stop();t=setTimeout(()=>{r=setInterval(()=>setNp(st.np+d),110)},450)};
     ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));b.onclick=e=>e.preventDefault()});
   $('#f3').onchange=e=>{if(e.target.value){st.data=e.target.value;prev()}};
-  $('#f2').oninput=prev;
+  let vt=null;
+  $('#f2').oninput=e=>{clearTimeout(vt);const f=$('#f2');let v=f.value;
+    const m=v.match(/^(.*,)(\d{3,})$/);if(m){v=m[1]+m[2].slice(0,2);f.value=v}
+    if(e&&e.inputType&&e.inputType.startsWith('insert')&&e.inputType!=='insertFromPaste'&&/^\d+$/.test(v))
+      vt=setTimeout(()=>{if(document.activeElement===f&&f.value===v){f.value=v+',';if(navigator.vibrate)navigator.vibrate(6);prev()}},1200);
+    prev()};
   $('#f2').onkeydown=$('#f1').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#ok').click()}};
   $('#n4').onclick=()=>{const bco=$('#n0').value,nome=$('#n1').value.trim()||(bco==='outro'?'':BANCOS[bco].n),f=parseInt($('#n2').value),v=parseInt($('#n3').value);if(!nome||!(f>=1&&f<=31&&v>=1&&v<=31)){$('#sem').classList.remove('shake');void $('#sem').offsetWidth;$('#sem').classList.add('shake');return}
     const id=Date.now()+Math.random();S.cartoes.push({id,nome,banco:bco,fecha:f,vence:v});st.cartaoId=id;save();paint();prev()};
