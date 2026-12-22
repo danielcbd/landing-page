@@ -191,7 +191,7 @@ function proj(){
   for(let d=new Date(first);d<=fim;d.setDate(d.getDate()+1)){
     const k=iso(d),its=S.lancs.filter(l=>ocorre(l,k)),t={entrada:0,saida:0,diario:0,economia:0};
     Object.entries(fat[k]||{}).forEach(([cid,itens])=>{const card=S.cartoes.find(z=>z.id==cid);if(!card)return;
-      const tot=Math.round(itens.reduce((a,i)=>a+i.valor*100,0))/100;its.push({id:'fat-'+k+'-'+cid,desc:'Fatura '+card.nome,valor:tot,tipo:'saida',rec:'nenhuma',fatura:true,banco:card.banco,contaId:card.contaId,itens})});
+      const tot=Math.round(itens.reduce((a,i)=>a+i.valor*100,0))/100;its.push({id:'fat-'+k+'-'+cid,desc:'Fatura '+card.nome,valor:tot,tipo:'saida',rec:'nenhuma',fatura:true,banco:card.banco,cartao:card.nome,contaId:card.contaId,itens})});
     let net=0;const nc={};its.forEach(l=>{t[l.tipo]+=l.valor;const v=TIPOS[l.tipo][2]*l.valor;net+=v;const ck=contaKey(l.contaId);nc[ck]=(nc[ck]||0)+v});out.push({k,d:new Date(d),its,t,net:Math.round(net*100)/100,nc,saldo:0,sc:{}})}
   const a=Math.max(0,out.findIndex(x=>x.k===S.dataIni)),ini0={'':S.ini||0};S.contas.forEach(c=>ini0[String(c.id)]=+c.ini||0);
   const tot0=Object.values(ini0).reduce((p,q)=>p+q,0);let sb=tot0;
@@ -200,7 +200,31 @@ function proj(){
   Object.keys(ini0).forEach(key=>{let v=ini0[key];for(let i=a;i<out.length;i++){v=Math.round((v+(out[i].nc[key]||0))*100)/100;out[i].sc[key]=v}
     let w=0;for(let i=0;i<a;i++){w=Math.round((w+(out[i].nc[key]||0))*100)/100;out[i].sc[key]=w}})
   return cache=out}
-function inv(){cache=null;save()}
+function inv(){cache=null;save();agendaSync()}
+const AK='saldos.avisos';
+function avisosCfg(){let a={};try{a=JSON.parse(localStorage.getItem(AK)||'{}')}catch(e){}
+  a.url=a.url||'';a.tipos=Object.assign({saida:true,fatura:true,diario:false,economia:false},a.tipos||{});return a}
+function avisosSave(a){localStorage.setItem(AK,JSON.stringify(a))}
+function rotuloCartao(banco,nome){const b=(BANCOS[banco]&&BANCOS[banco].t)?BANCOS[banco].n:'',n=String(nome||'').trim();
+  if(!b)return n||'Cartão';if(!n)return b;return n.toLowerCase().includes(b.toLowerCase())?n:b+' '+n}
+function montarAgenda(){
+  const a=avisosCfg(),h=hoje(),lim=addDias(h,120),out=[];
+  proj().forEach(x=>{if(x.k<h||x.k>lim)return;x.its.forEach(l=>{const t=l.fatura?'fatura':l.tipo;if(t==='entrada'||!a.tipos[t])return;out.push({d:x.k,n:(l.fatura?rotuloCartao(l.banco,l.cartao):String(l.desc)).slice(0,60),v:l.valor,t})})});
+  return out}
+let tsync=null;
+function agendaSync(rapido){const a=avisosCfg();if(!a.url)return;clearTimeout(tsync);tsync=setTimeout(()=>enviarAgenda(false),rapido?300:2500)}
+async function enviarAgenda(teste){
+  const a=avisosCfg();if(!a.url)return{ok:false,motivo:'Informe o endereço do webhook.'};
+  let res={ok:false,motivo:'Falha ao enviar.'};
+  try{const r=await fetch(a.url,{method:'POST',body:new URLSearchParams({p:JSON.stringify({itens:montarAgenda(),teste:!!teste})})});
+    const j=await r.json().catch(()=>({}));res=r.ok&&j.ok?{ok:true,n:j.n}:{ok:false,motivo:'O n8n recusou o envio ('+r.status+').'}}
+  catch(e){res={ok:false,motivo:'Não consegui falar com o n8n (sem internet, endereço errado ou fluxo desligado).'}}
+  const b=avisosCfg();b.ultimo={em:new Date().toISOString(),ok:res.ok,n:res.n,motivo:res.motivo};avisosSave(b);
+  const el=$('#avst');if(el)el.innerHTML=avisosStatus(b);
+  return res}
+function avisosStatus(a){if(!a.url)return '<span class="mut">Avisos desligados.</span>';if(!a.ultimo)return '<span class="mut">Ainda não enviado.</span>';
+  const d=new Date(a.ultimo.em),f=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  return a.ultimo.ok?'<span class="pos">Agenda enviada em '+f+' ('+a.ultimo.n+' vencimentos).</span>':'<span class="neg">Falhou em '+f+'. '+esc(a.ultimo.motivo||'')+'</span>'}
 function contasLinhas(sc,titulo){if(!S.contas.length)return '';
   const rows=S.contas.map(c=>[bk(c.banco,24),esc(c.nome),sc[String(c.id)]||0]);
   if((sc['']||0)!==0||(S.ini||0)!==0)rows.unshift([bk('outro',24),'Sem conta',sc['']||0]);
@@ -257,11 +281,23 @@ function render(){
     main.querySelectorAll('.lr').forEach(e=>e.onclick=()=>e.dataset.cid?form(null,null,S.compras.find(z=>z.id==e.dataset.cid)):form(null,S.lancs.find(z=>z.id==e.dataset.id)))}
   if(view==='menu'){
     hd.innerHTML='<div class="top"><h1>menu</h1></div>';
-    main.innerHTML=`<div class="wrap"><div class="sec">Tags</div><div class="blk"><div id="tgl"></div><div id="tge" style="display:none;padding-bottom:12px"></div><button class="btn s" id="tgn" style="margin:6px 0 12px">Nova tag</button></div><div class="sec">Cartões de crédito</div><div class="blk"><div id="cl"></div></div>
-    <div class="blk" style="padding-bottom:14px"><label>Banco</label><div class="sel hasic"><span class="si" id="cbi"></span>${bancoSel('cb','nubank')}<span class="cv">${I('down',16)}</span></div><label>Nome do cartão (opcional)</label><input id="cn" placeholder="Ex.: Nubank Ultravioleta"><div style="display:flex;gap:10px"><div style="flex:1"><label>Fecha no dia</label><input id="cf" type="number" min="1" max="31" inputmode="numeric" placeholder="5"></div><div style="flex:1"><label>Vence no dia</label><input id="cv" type="number" min="1" max="31" inputmode="numeric" placeholder="12"></div></div><button class="btn" id="cs">Adicionar cartão</button></div>
-    <div class="sec">Configurar</div><div class="blk" style="padding-bottom:14px"><label>Saldo inicial (R$)</label><input id="a1" type="number" step="0.01" inputmode="decimal" value="${S.ini}"><label>Data do saldo inicial</label><input id="a2" type="date" value="${S.dataIni}"><p class="mut" style="margin:6px 0 0">O saldo inicial vale a partir desta data. Nos dias anteriores, o saldo começa em R$ 0,00 e soma só os lançamentos deles.</p><label>Limite do amarelo (saldo abaixo disso fica amarelo)</label><input id="a3" type="number" step="1" inputmode="decimal" value="${S.limite}"><button class="btn" id="sv">Salvar</button></div>
+    main.innerHTML=`<div class="wrap"><div class="sec">Contas</div><div class="blk"><div id="al"></div></div>
+    <div class="blk" style="padding-bottom:14px"><label>Banco ou carteira</label><div class="sel hasic"><span class="si" id="abi"></span>${bancoSel('ab','inter')}<span class="cv">${I('down',16)}</span></div><label>Nome da conta (opcional)</label><input id="an" placeholder="Ex.: Banco do Brasil, Cartão Flash"><label>Saldo inicial da conta (R$)</label><input id="ai" type="number" step="0.01" inputmode="decimal" placeholder="0,00"><button class="btn" id="as">Adicionar conta</button></div>
+    <div class="sec">Tags</div><div class="blk"><div id="tgl"></div><div id="tge" style="display:none;padding-bottom:12px"></div><button class="btn s" id="tgn" style="margin:6px 0 12px">Nova tag</button></div><div class="sec">Cartões de crédito</div><div class="blk"><div id="cl"></div></div>
+    <div class="blk" style="padding-bottom:14px"><label>Banco</label><div class="sel hasic"><span class="si" id="cbi"></span>${bancoSel('cb','nubank')}<span class="cv">${I('down',16)}</span></div><label>Nome do cartão (opcional)</label><input id="cn" placeholder="Ex.: Nubank Ultravioleta">${S.contas.length?`<label>Fatura paga com a conta</label><div class="sel"><select id="cc"><option value="">Sem conta</option>${S.contas.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select><span class="cv">${I('down',16)}</span></div>`:''}<div style="display:flex;gap:10px"><div style="flex:1"><label>Fecha no dia</label><input id="cf" type="number" min="1" max="31" inputmode="numeric" placeholder="5"></div><div style="flex:1"><label>Vence no dia</label><input id="cv" type="number" min="1" max="31" inputmode="numeric" placeholder="12"></div></div><button class="btn" id="cs">Adicionar cartão</button></div>
+    <div class="sec">Configurar</div><div class="blk" style="padding-bottom:14px"><label>${S.contas.length?'Saldo inicial sem conta (R$)':'Saldo inicial (R$)'}</label><input id="a1" type="number" step="0.01" inputmode="decimal" value="${S.ini}"><label>Data do saldo inicial</label><input id="a2" type="date" value="${S.dataIni}"><p class="mut" style="margin:6px 0 0">O saldo inicial vale a partir desta data. Nos dias anteriores, o saldo começa em R$ 0,00 e soma só os lançamentos deles.</p><label>Limite do amarelo (saldo abaixo disso fica amarelo)</label><input id="a3" type="number" step="1" inputmode="decimal" value="${S.limite}"><button class="btn" id="sv">Salvar</button></div>
+    <div class="sec">Avisos de vencimento (Telegram)</div><div class="blk" style="padding-bottom:14px"><p class="mut" style="margin:12px 0 0">Todo dia às 8h você recebe no Telegram o que vence no dia. Para isso, o app envia ao seu n8n uma agenda com <b>data, descrição e valor</b> dos próximos 120 dias. O saldo e as entradas não são enviados.</p>
+    <label>Endereço do webhook do n8n</label><input id="av1" type="url" autocomplete="off" placeholder="https://..." value="${esc(avisosCfg().url)}">
+    <label>O que avisar</label><div id="avt">${[['saida','Saídas'],['fatura','Faturas de cartão'],['diario','Diários'],['economia','Economias']].map(([k,n])=>`<label style="display:flex;align-items:center;gap:10px;margin:8px 0;font-size:15px;color:var(--tx)"><input type="checkbox" data-av="${k}" style="width:20px;height:20px" ${avisosCfg().tipos[k]?'checked':''}>${n}</label>`).join('')}</div>
+    <div id="avst" style="margin-top:8px;font-size:13px">${avisosStatus(avisosCfg())}</div>
+    <button class="btn" id="avs">Salvar avisos</button><button class="btn s" id="avt2">Enviar mensagem de teste</button></div>
     <div class="sec">Backup</div><div class="blk" style="padding-bottom:14px"><p class="mut">Seus dados ficam só neste aparelho. ${S.ultimoBackup?'Último backup: '+br(S.ultimoBackup)+'.':'Você ainda não fez backup.'}</p><button class="btn" id="ex">Salvar backup (Drive, e-mail...)</button><p class="mut">Abre o menu de compartilhar do celular. Escolha "Drive" para guardar na nuvem.</p><button class="btn s" id="im">Restaurar de um arquivo</button><input id="fi" type="file" accept=".json,application/json" hidden><button class="btn r" id="ap">Apagar tudo</button></div></div>`;
     contasUI();cartoesUI();
+    const lerAv=()=>{const a=avisosCfg();a.url=$('#av1').value.trim();document.querySelectorAll('[data-av]').forEach(c=>a.tipos[c.dataset.av]=c.checked);return a};
+    $('#avs').onclick=async()=>{const a=lerAv();avisosSave(a);if(!a.url){$('#avst').innerHTML=avisosStatus(a);toast('Avisos desligados');return}
+      toast('Enviando...');const r=await enviarAgenda(false);toast(r.ok?'Avisos salvos':'Salvei, mas o envio falhou')};
+    $('#avt2').onclick=async()=>{const a=lerAv();avisosSave(a);if(!a.url){toast('Informe o endereço do webhook');return}
+      toast('Enviando teste...');const r=await enviarAgenda(true);toast(r.ok?'Teste enviado. Veja o Telegram':'Falhou: '+(r.motivo||''))};
     $('#sv').onclick=()=>{S.ini=+$('#a1').value||0;S.dataIni=$('#a2').value||hoje();S.limite=+$('#a3').value||0;inv();render();toast('Salvo')};
     $('#ex').onclick=exportar;$('#im').onclick=()=>$('#fi').click();
     $('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!Array.isArray(o.lancs))throw 0;const snap=JSON.stringify(S);S=o;inv();render();toast('Restaurado',()=>{S=JSON.parse(snap);inv();render()})}catch{toast('Arquivo inválido')}})};
@@ -400,6 +436,6 @@ function form(dia,l,c){
     if(!edit)S.ultTipo=st.tipo;
     inv();close_();render();toast(edit?'Salvo':'Adicionado',()=>{S=JSON.parse(snap);inv();render()})};
   if(!edit){const e=$('#f2');if(e)e.focus({preventScroll:true});setTimeout(()=>{const e=$('#f2');if(e&&$('#md').classList.contains('on'))e.focus({preventScroll:true})},340)}}
-navInit();render();
+navInit();render();setTimeout(()=>agendaSync(true),1500);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
