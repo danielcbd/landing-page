@@ -473,8 +473,8 @@ function recentes(tipo){
 function form(dia,l,c,t){
   norm();const edit=!!(l||c||t);
   const ut=S.ultTransf||{},okc=id=>id===''||!!contaOf(id);let de0=okc(ut.de)&&ut.de!==undefined?ut.de:(S.contas[0]?String(S.contas[0].id):''),pa0=(ut.para!==undefined&&okc(ut.para)&&ut.para!==de0)?ut.para:(S.contas.map(z=>String(z.id)).concat(['']).find(id=>id!==de0)||'');
-  const st={de:t?contaKey(t.de):de0,para:t?contaKey(t.para):pa0,tipo:t?'transf':c?'cartao':(l?l.tipo:(S.ultTipo||'saida')),data:l?l.data:c?c.data:t?t.data:(dia||hoje()),rec:l?l.rec:'nenhuma',cartaoId:c?c.cartaoId:(S.ultCartao&&S.cartoes.some(z=>z.id==S.ultCartao)?S.ultCartao:(S.cartoes[0]||{}).id),np:c?c.parcelas:1,tags:[...((l&&l.tags)||(c&&c.tags)||[])],contaId:l?contaKey(l.contaId):''};if(!l)st.contaId=ultConta(st.tipo);
-  const tipos=[['saida','Saída'],['entrada','Entrada'],['diario','Diário'],['economia','Economia'],['cartao','Cartão de crédito']].concat(S.contas.length||t?[['transf','Transferência']]:[]);
+  const st={de:t?contaKey(t.de):de0,para:t?contaKey(t.para):pa0,tipo:t?'transf':c?'cartao':(l?l.tipo:'entrada'),data:l?l.data:c?c.data:t?t.data:(dia||hoje()),rec:l?l.rec:'nenhuma',cartaoId:c?c.cartaoId:(S.ultCartao&&S.cartoes.some(z=>z.id==S.ultCartao)?S.ultCartao:(S.cartoes[0]||{}).id),np:c?c.parcelas:1,tags:[...((l&&l.tags)||(c&&c.tags)||[])],contaId:l?contaKey(l.contaId):''};if(!l)st.contaId=ultConta(st.tipo);
+  const tipos=[['entrada','Entrada'],['saida','Saída'],['diario','Diário'],['economia','Economia'],['cartao','Cartão de crédito']].concat(S.contas.length||t?[['transf','Transferência']]:[]);
   const nps=[...Array.from({length:24},(_,i)=>i+1),30,36,48];if(!nps.includes(st.np))nps.push(st.np);nps.sort((a,b)=>a-b);
   const chev=`<span class="cv">${I('down',16)}</span>`;
   open_(`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">${edit?'Editar':'Novo'} ${t?'transferência':'lançamento'}</b>${edit?`<button class="lnk r" id="dl">apagar</button>`:''}</div>${!edit&&dia?'<div id="dtop">'+faturasTop(dia)+'</div>':''}
