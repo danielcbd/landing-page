@@ -110,7 +110,7 @@ const bk=(k,s=28)=>{const b=BANCOS[k];if(!b||!b.t)return `<span class="bk" style
 const bancoSel=(id,v)=>`<select id="${id}">${Object.entries(BANCOS).map(([k,b])=>`<option value="${k}" ${k===v?'selected':''}>${b.n}</option>`).join('')}</select>`;
 const bancoDe=id=>{const z=S.cartoes.find(q=>q.id==id);return z?z.banco:'outro'};
 let S=JSON.parse(localStorage.getItem(K)||'null')||{ini:0,dataIni:iso(new Date()),limite:500,lancs:[]};
-let view='saldos',filtro='todas',mesSel=null,cache=null,lastView=null,filtroTag='';
+let view='saldos',filtro='entrada',mesSel=null,cache=null,lastView=null,filtroTag='';
 function save(){localStorage.setItem(K,JSON.stringify(S))}
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function pd(s){const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)}
