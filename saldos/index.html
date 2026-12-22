@@ -89,6 +89,36 @@ input[type=date]{min-height:46px;-webkit-appearance:none;appearance:none}
 .swc{width:32px;height:32px;border-radius:50%;border:2px solid transparent;padding:0;position:relative;display:inline-block}
 .swc.on{border-color:#fff}
 .swc input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;border:0}
+
+nav .dk,nav .plus span{display:none}
+.dtop{gap:12px}.drng{display:flex;align-items:center;gap:4px}.drng .chev{width:36px;height:36px;color:var(--tx)}.drng .chev.dd{gap:0;width:40px}.drng .chev.dd svg+svg{margin-left:-14px}
+.dpill{display:flex;align-items:center;gap:10px;background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:8px 16px;font-size:14px;font-weight:600;margin:0 6px}.dpill svg{color:var(--mut)}
+.dtabs{display:flex;gap:16px;overflow-x:auto;padding:0 16px 14px;height:calc(100vh - 72px);scroll-snap-type:x proximity}
+.dm{flex:0 0 calc(50% - 8px);min-width:810px;display:flex;flex-direction:column;scroll-snap-align:start;min-height:0}
+.dmt{font-size:15px;font-weight:600;padding:2px 4px 8px}
+.dtb{flex:1;min-height:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.db{flex:1;overflow-y:auto;position:relative}
+.dr{display:grid;grid-template-columns:42px repeat(5,minmax(0,1fr)) 1.15fr;align-items:stretch;border-top:1px solid var(--line2);cursor:pointer}
+.dr:first-child{border-top:0}.dr:hover{background:#ffffff06}
+.dr.dh,.dr.df{cursor:default;background:var(--bg);border-top:0;font-size:12.5px}.dr.dh{border-bottom:1px solid var(--line);color:var(--mut);height:42px}.dr.df{border-top:1px solid var(--line);height:46px}.dr.dh:hover,.dr.df:hover{background:var(--bg)}
+.dr.dh>span{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 7px;white-space:nowrap;overflow:hidden}.dr.dh>span:first-child{justify-content:center;padding:0}.dr.dh em{font-style:normal;margin-left:auto}.dr.dh>span:last-child{justify-content:flex-end}
+.dr .dc{grid-column:auto;height:36px;padding-top:0;align-items:center}
+.dcl{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:0 5px;height:36px;border-left:1px solid var(--line2);font-size:12px;white-space:nowrap;overflow:hidden}.dr .ic{width:18px;height:18px;flex:none}.dr .ic svg{width:11px;height:11px}.dcl .z{color:#4a505b}.df .dcl{height:46px;font-weight:700}
+.dr .sc{grid-column:auto;height:36px;align-items:center;padding:0 10px;font-size:13px;white-space:nowrap}
+body.dsk-s{overflow:hidden}@media (min-width:900px){html{color-scheme:dark}}
+@media (min-width:900px){
+ body{padding-bottom:0;padding-left:200px}
+ nav{top:0;bottom:0;right:auto;width:200px;height:auto;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:18px 10px;gap:2px;border-top:0;border-right:1px solid var(--line2);background:var(--bg2)}
+ nav button{flex:none;height:42px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:600}
+ nav button:hover{background:#ffffff0a}nav button.on{background:#ff7a3d1f}
+ nav .plus{order:5;margin:14px 0 0;width:auto;height:42px;border-radius:10px;background:none;color:#9aa1ad}nav .plus span{display:inline}nav .plus:hover{background:#ffffff0a}
+ nav .dk{display:flex;order:6}
+ nav .dk .cal{width:22px;height:22px;border-top-width:5px;font-size:10px;border-radius:6px}nav .dk .gi{width:22px;height:22px;padding:2px;gap:1px}
+ body:not(.dsk-s) #hd,body:not(.dsk-s) #main{max-width:760px;margin-left:auto;margin-right:auto}
+ .md{align-items:center;justify-content:center;padding-left:200px}
+ .sheet{width:min(520px,92vw);max-height:88vh;border-radius:20px;transform:translateY(24px) scale(.98);opacity:0;transition:transform .25s var(--ease),opacity .2s}.md.on .sheet{transform:none;opacity:1}
+ .toast{left:212px;right:12px;bottom:16px}
+}
 </style></head><body>
 <header id="hd"></header>
 <main id="main"></main>
@@ -238,12 +268,38 @@ const mlabel=m=>MES[+m.slice(5)-1]+'/'+m.slice(2,4);
 const ico=(t,off)=>`<span class="ic t-${t} ${off?'off':''}">${I(t,14)}</span>`;
 function navInit(){
   const it=[['saldos','saldos'],['totais','totais'],['+',''],['lanc','lançamentos'],['menu','menu']];
-  $('#nav').innerHTML=it.map(([v,n])=>v==='+'?`<button class="plus" id="add" aria-label="novo lançamento">${I('plus',26)}</button>`:`<button data-v="${v}">${I(v,22)}<span>${n}</span></button>`).join('');
-  $('#nav').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(view===b.dataset.v)return scrollTo({top:0,behavior:'smooth'});view=b.dataset.v;scrollTo(0,0);render()});$('#add').onclick=()=>form()}
-function navPaint(){$('#nav').querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view||(view==='horizonte'&&b.dataset.v==='saldos')))}
+  $('#nav').innerHTML=it.map(([v,n])=>v==='+'?`<button class="plus" id="add" aria-label="novo lançamento">${I('plus',26)}<span>adicionar</span></button>`:`<button data-v="${v}">${I(v,22)}<span>${n}</span></button>`).join('');
+  $('#nav').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(view===b.dataset.v)return scrollTo({top:0,behavior:'smooth'});view=b.dataset.v;scrollTo(0,0);render()});$('#add').onclick=()=>form();
+  $('#nav').insertAdjacentHTML('beforeend',`<button class="dk" id="dhj"><div class="cal">${new Date().getDate()}</div><span>ir pra hoje</span></button><button class="dk" id="dhz"><div class="gi"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>horizonte</span></button>`);
+  $('#dhj').onclick=()=>{view='saldos';mesSel=hoje().slice(0,7);window.__dfresh=1;render()};$('#dhz').onclick=()=>{view='horizonte';scrollTo(0,0);render()}}
+function navPaint(){$('#nav').querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view||(view==='horizonte'&&b.dataset.v==='saldos'&&!isWide())));const z=$('#dhz');if(z)z.classList.toggle('on',view==='horizonte')}
+const isWide=()=>matchMedia('(min-width:900px)').matches;
+const MESL=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],DCOLS=[['entrada','entradas'],['saida','saídas'],['diario','diários'],['economia','economias'],['cartao','cartão']];
+const mlong=m=>MES[+m.slice(5)-1]+'/'+m.slice(0,4);
+function deskSaldos(hd,main,ms){
+  const cur=hoje().slice(0,7),h=hoje();if(!mesSel||!ms.includes(mesSel))mesSel=ms.includes(cur)?cur:ms[0];
+  const i=ms.indexOf(mesSel),vis=ms.slice(i,i+12),by={};proj().forEach(x=>{const m=x.k.slice(0,7);(by[m]=by[m]||[]).push(x)});
+  const keep={},old=main.querySelector('.dtabs'),pl=old?old.scrollLeft:0,same=window.__dstart===mesSel&&!window.__dfresh;
+  main.querySelectorAll('.db').forEach(b=>keep[b.dataset.m]=b.scrollTop);
+  hd.innerHTML=`<div class="top dtop"><h1>saldos</h1><div class="drng"><button class="chev dd" id="d1" aria-label="12 meses antes">${I('left')}${I('left')}</button><button class="chev" id="d2" aria-label="mês anterior">${I('left')}</button><button class="dpill" id="dpl">${mlong(vis[0])} - ${mlong(vis[vis.length-1])}${I('down',16)}</button><button class="chev" id="d3" aria-label="próximo mês">${I('right')}</button><button class="chev dd" id="d4" aria-label="12 meses depois">${I('right')}${I('right')}</button></div><span style="width:80px"></span></div>`;
+  const go=d=>{const j=Math.max(0,Math.min(ms.length-1,i+d));if(j!==i){mesSel=ms[j];render()}};
+  $('#d1').onclick=()=>go(-12);$('#d2').onclick=()=>go(-1);$('#d3').onclick=()=>go(1);$('#d4').onclick=()=>go(12);
+  $('#dpl').onclick=()=>{open_(`<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 4px 12px"><b style="font-size:20px">começar em</b><button class="ib" id="mx" aria-label="fechar">${I('x',22)}</button></div>${ms.map(m=>`<button class="mo ${m===mesSel?'on':''}" data-m="${m}">${MESL[+m.slice(5)-1]} de ${m.slice(0,4)}</button>`).join('')}`);$('#mx').onclick=close_;
+    document.querySelectorAll('#sh .mo').forEach(b=>b.onclick=()=>{mesSel=b.dataset.m;close_();render()});const o=$('#sh .mo.on');if(o)o.scrollIntoView({block:'center'})};
+  const card=m=>{const xs=by[m]||[],sum=t=>Math.round(xs.reduce((a,x)=>a+x.t[t]*100,0))/100;
+    return `<section class="dm"><div class="dmt">${MESL[+m.slice(5)-1]} de ${m.slice(0,4)}</div><div class="dtb"><div class="dr dh"><span>dia</span>${DCOLS.map(([t,n])=>`<span>${ico(t)}<em>${n}</em></span>`).join('')}<span>saldos</span></div><div class="db" data-m="${m}">${xs.map(x=>`<div class="dr" data-k="${x.k}" ${x.k===h?'id="hoje"':''}><div class="dc ${x.k===h?'hoje':''} ${(S.conc||{})[x.k]?'ok':''}" role="button" aria-label="conciliar dia">${x.d.getDate()}</div>${DCOLS.map(([t])=>`<div class="dcl">${ico(t,!x.t[t])}<span class="${x.t[t]?'':'z'}">${R(x.t[t])}</span></div>`).join('')}<div class="sc ${sc(x.k,x.saldo)}">${R(x.saldo)}</div></div>`).join('')}</div><div class="dr df"><span></span>${DCOLS.map(([t])=>`<div class="dcl">${ico(t)}<span>${R(sum(t))}</span></div>`).join('')}<span></span></div></div></section>`};
+  main.innerHTML=`<div class="dtabs">${vis.map(card).join('')}</div>`;
+  main.querySelectorAll('.dr[data-k]').forEach(e=>e.onclick=()=>diaSheet(e.dataset.k));
+  main.querySelectorAll('.dr .dc').forEach(c=>c.onclick=ev=>{ev.stopPropagation();norm();const k=c.parentElement.dataset.k;if(S.conc[k])delete S.conc[k];else S.conc[k]=1;save();c.classList.toggle('ok',!!S.conc[k])});
+  main.querySelectorAll('.db').forEach(b=>{const m=b.dataset.m,e=b.querySelector('#hoje');
+    if(same&&keep[m]!==undefined)b.scrollTop=keep[m];else if(e)b.scrollTop=e.offsetTop-b.clientHeight/2+18});
+  if(same)main.querySelector('.dtabs').scrollLeft=pl;
+  window.__dstart=mesSel;window.__dfresh=0}
+matchMedia('(min-width:900px)').addEventListener('change',()=>render());
 function render(){
   norm();navPaint();const hd=$('#hd'),main=$('#main'),ms=meses(),same=lastView===view,y=scrollY;lastView=view;
-  main.className='';
+  main.className='';document.body.classList.toggle('dsk-s',isWide()&&view==='saldos');
+  if(view==='saldos'&&isWide()){deskSaldos(hd,main,ms);return}
   if(view==='saldos'){
     const cur=hoje().slice(0,7);if(!mesSel||!ms.includes(mesSel))mesSel=ms.includes(cur)?cur:ms[0];
     const i=ms.indexOf(mesSel);
