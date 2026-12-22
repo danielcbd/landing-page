@@ -36,7 +36,8 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:env(safe
 .vt .z{color:#4a505b}
 .sc{grid-column:3;color:#fff;text-align:right;padding:0 14px;font-size:15px;font-weight:600;display:flex;justify-content:flex-end}
 .sc.one{align-items:center}.sc.grp{align-items:flex-start;padding-top:10px}
-.s-past{background:#3a7a2e}.s-ok{background:#1f9a68}.s-warn{background:#8f6e08}.s-bad{background:#862525}
+.s-high{background:#0f5f37}.s-ok{background:#52d08f;color:#06261a}.s-warn{background:#f0c14b;color:#2b2100}.s-bad{background:#a82f2f}
+.hr .v.s-ok{color:#06261a}.hr .v.s-warn{color:#2b2100}
 .mut{color:var(--mut);font-size:12px}
 nav{position:fixed;bottom:0;left:0;right:0;height:calc(var(--navh) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;align-items:center;background:#101215f2;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line2);z-index:6}
 nav button{flex:1;height:100%;background:none;border:0;color:#9aa1ad;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;transition:color .15s}
@@ -49,7 +50,7 @@ nav .plus{flex:0 0 54px;height:54px;border-radius:50%;background:#f4f5f7;color:#
 .sec{padding:14px 0 6px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
 .blk{background:var(--sf);border-radius:14px;padding:4px 14px;margin-bottom:6px}
 .tot{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line2)}.tot:last-child{border:0}
-.pos{color:#4fd18b}.neg{color:#ff6b6b}.amb{color:#f0c14b}
+.pos{color:#4fd18b}.neg{color:#ff6b6b}.amb{color:#f0c14b}.gh{color:#1fae6a}.gl{color:#7fe6b1}
 label{display:block;font-size:12px;color:var(--mut);margin:12px 0 5px}
 input,select.f{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:16px;font-family:inherit}
 input:focus,select.f:focus{outline:0;border-color:#5a6070}
@@ -101,7 +102,7 @@ const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','de
 const IC={transf:'<path d="M6 8h12M15 5l3 3-3 3M18 16H6M9 13l-3 3 3 3"/>',entrada:'<path d="M17 7 7 17M7 8v9h9"/>',saida:'<path d="M7 17 17 7M8 7h9v9"/>',diario:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',economia:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',cartao:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/>',todas:'<path d="M5 8h14M5 12h14M5 16h14"/>',
  saldos:'<path d="M4 6h16M4 12h16M4 18h10"/>',totais:'<path d="M5 20V10M12 20V4M19 20v-7"/>',lanc:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',menu:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',plus:'<path d="M12 5v14M5 12h14"/>',left:'<path d="M15 6l-6 6 6 6"/>',right:'<path d="M9 6l6 6-6 6"/>',down:'<path d="M7 10l5 5 5-5"/>',back:'<path d="M19 12H5M11 6l-6 6 6 6"/>'};
 const I=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24">${IC[n]}</svg>`;
-const BANCOS={nubank:{n:'Nubank',bg:'#820AD1',fg:'#fff',t:'nu',img:'bancos/nubank.png'},c6:{n:'C6 Bank',bg:'#1b1b1b',fg:'#f2f2f2',t:'C6',bd:'#5a5a5c',img:'bancos/c6.png'},inter:{n:'Banco Inter',bg:'#FF7A00',fg:'#fff',t:'inter',img:'bancos/inter.png'},digio:{n:'Digio',bg:'#0A4EA8',fg:'#fff',t:'digio',img:'bancos/digio.png'},itau:{n:'Itaú',bg:'#EC7000',fg:'#003A79',t:'itaú',img:'bancos/itau.png'},mercadopago:{n:'Mercado Pago',bg:'#00A6E8',fg:'#fff',t:'MP',img:'bancos/mercadopago.png'},bb:{n:'Banco do Brasil',bg:'#FFEF38',fg:'#003DA4',t:'BB',img:'bancos/bb.png'},bradesco:{n:'Bradesco',bg:'#CC2229',fg:'#fff',t:'bra',img:'bancos/bradesco.png'},santander:{n:'Santander',bg:'#FE0000',fg:'#fff',t:'san',img:'bancos/santander.png'},caixa:{n:'Caixa',bg:'#FFFFFF',fg:'#0E71AD',t:'CEF',img:'bancos/caixa.png'},flash:{n:'Flash',bg:'#FF3D71',fg:'#fff',t:'flash'},outro:{n:'Outro banco'}};
+const BANCOS={nubank:{n:'Nubank',bg:'#820AD1',fg:'#fff',t:'nu',img:'bancos/nubank.png'},c6:{n:'C6 Bank',bg:'#1b1b1b',fg:'#f2f2f2',t:'C6',bd:'#5a5a5c',img:'bancos/c6.png'},inter:{n:'Banco Inter',bg:'#FF7A00',fg:'#fff',t:'inter',img:'bancos/inter.png'},digio:{n:'Digio',bg:'#0A4EA8',fg:'#fff',t:'digio',img:'bancos/digio.png'},itau:{n:'Itaú',bg:'#EC7000',fg:'#003A79',t:'itaú',img:'bancos/itau.png'},mercadopago:{n:'Mercado Pago',bg:'#00A6E8',fg:'#fff',t:'MP',img:'bancos/mercadopago.png'},bb:{n:'Banco do Brasil',bg:'#FFEF38',fg:'#003DA4',t:'BB',img:'bancos/bb.png'},bradesco:{n:'Bradesco',bg:'#CC2229',fg:'#fff',t:'bra',img:'bancos/bradesco.png'},santander:{n:'Santander',bg:'#FE0000',fg:'#fff',t:'san',img:'bancos/santander.png'},caixa:{n:'Caixa',bg:'#FFFFFF',fg:'#0E71AD',t:'CEF',img:'bancos/caixa.png'},flash:{n:'Flash',bg:'#FE2A8E',fg:'#fff',t:'flash',img:'bancos/flash.png'},outro:{n:'Outro banco'}};
 const bk=(k,s=28)=>{const b=BANCOS[k];if(!b||!b.t)return `<span class="bk" style="width:${s}px;height:${s}px;background:#3a3f48;color:#b8bec9">${I('cartao',Math.round(s*.6))}</span>`;
   if(b.img)return `<img class="bk" src="${b.img}" alt="" width="${s}" height="${s}" style="width:${s}px;height:${s}px;border-radius:${Math.round(s*.24)}px;object-fit:cover;background:${b.bg}">`;
   const L=b.t.length,fs=Math.round(s*(L>=5?.3:L===4?.34:L===3?.4:.46));
@@ -122,7 +123,9 @@ const fin=v=>Number.isInteger(v)?String(v):v.toFixed(2).replace('.',',');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hoje=()=>iso(new Date());
 function addDias(s,n){const d=pd(s);d.setDate(d.getDate()+n);return iso(d)}
-function sc(k,v){return v<0?'s-bad':v<S.limite?'s-warn':(k<hoje()?'s-past':'s-ok')}
+const limAlto=()=>{const h=+S.limiteAlto;return isFinite(h)&&S.limiteAlto!==undefined&&S.limiteAlto!==null&&S.limiteAlto!==''?h:3000};
+function faixa(v){const lim=+S.limite||0;return v<0?'bad':v<=lim?'warn':v<limAlto()?'ok':'high'}
+function sc(k,v){return 's-'+faixa(v)}
 function ocorre(l,d){
   if(d<l.data||(l.fim&&d>l.fim))return false;
   if(l.rec==='nenhuma')return d===l.data;
@@ -269,7 +272,7 @@ function render(){
   if(view==='totais'){
     hd.innerHTML='<div class="top"><h1>totais</h1></div>';const P=proj();
     main.innerHTML='<div class="wrap">'+ms.slice(Math.max(0,ms.indexOf(hoje().slice(0,7))-3)).slice(0,13).map(m=>{const xs=P.filter(x=>x.k.startsWith(m)),t={entrada:0,saida:0,diario:0,economia:0};xs.forEach(x=>x.its.forEach(l=>t[l.tipo]+=l.valor));
-      const fim=xs[xs.length-1].saldo,min=Math.min(...xs.map(x=>x.saldo)),c=v=>v<0?'neg':v<S.limite?'amb':'pos';
+      const fim=xs[xs.length-1].saldo,min=Math.min(...xs.map(x=>x.saldo)),c=v=>({bad:'neg',warn:'amb',ok:'gl',high:'gh'})[faixa(v)];
       return `<div class="sec">${mlabel(m)}</div><div class="blk">${Object.entries(TIPOS).map(([k,v])=>`<div class="tot"><span style="display:flex;gap:10px;align-items:center">${ico(k,!t[k])}${v[0]}</span><span>${R(t[k])}</span></div>`).join('')}<div class="tot"><span>Menor saldo</span><span class="${c(min)}">${R(min)}</span></div><div class="tot"><span>Saldo no fim do mês</span><b class="${c(fim)}">${R(fim)}</b></div>${tagTot(xs)}${contasLinhas(xs[xs.length-1].sc,'Saldo por conta no fim do mês')}</div>`}).join('')+'</div>'}
   if(view==='lanc'){
     if(filtroTag&&filtroTag!=='__none'&&!tagById(filtroTag))filtroTag='';
@@ -286,7 +289,7 @@ function render(){
     <div class="blk" style="padding-bottom:14px"><label>Banco ou carteira</label><div class="sel hasic"><span class="si" id="abi"></span>${bancoSel('ab','inter')}<span class="cv">${I('down',16)}</span></div><label>Nome da conta (opcional)</label><input id="an" placeholder="Ex.: Banco do Brasil, Cartão Flash"><label>Saldo inicial da conta (R$)</label><input id="ai" type="number" step="0.01" inputmode="decimal" placeholder="0,00"><button class="btn" id="as">Adicionar conta</button></div>
     <div class="sec">Tags</div><div class="blk"><div id="tgl"></div><div id="tge" style="display:none;padding-bottom:12px"></div><button class="btn s" id="tgn" style="margin:6px 0 12px">Nova tag</button></div><div class="sec">Cartões de crédito</div><div class="blk"><div id="cl"></div></div>
     <div class="blk" style="padding-bottom:14px"><label>Banco</label><div class="sel hasic"><span class="si" id="cbi"></span>${bancoSel('cb','nubank')}<span class="cv">${I('down',16)}</span></div><label>Nome do cartão (opcional)</label><input id="cn" placeholder="Ex.: Nubank Ultravioleta">${S.contas.length?`<label>Fatura paga com a conta</label><div class="sel"><select id="cc"><option value="">Sem conta</option>${S.contas.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select><span class="cv">${I('down',16)}</span></div>`:''}<div style="display:flex;gap:10px"><div style="flex:1"><label>Fecha no dia</label><input id="cf" type="number" min="1" max="31" inputmode="numeric" placeholder="5"></div><div style="flex:1"><label>Vence no dia</label><input id="cv" type="number" min="1" max="31" inputmode="numeric" placeholder="12"></div></div><button class="btn" id="cs">Adicionar cartão</button></div>
-    <div class="sec">Configurar</div><div class="blk" style="padding-bottom:14px"><label>${S.contas.length?'Saldo inicial sem conta (R$)':'Saldo inicial (R$)'}</label><input id="a1" type="number" step="0.01" inputmode="decimal" value="${S.ini}"><label>Data do saldo inicial</label><input id="a2" type="date" value="${S.dataIni}"><p class="mut" style="margin:6px 0 0">O saldo inicial vale a partir desta data. Nos dias anteriores, o saldo começa em R$ 0,00 e soma só os lançamentos deles.</p><label>Limite do amarelo (saldo abaixo disso fica amarelo)</label><input id="a3" type="number" step="1" inputmode="decimal" value="${S.limite}"><button class="btn" id="sv">Salvar</button></div>
+    <div class="sec">Configurar</div><div class="blk" style="padding-bottom:14px"><label>${S.contas.length?'Saldo inicial sem conta (R$)':'Saldo inicial (R$)'}</label><input id="a1" type="number" step="0.01" inputmode="decimal" value="${S.ini}"><label>Data do saldo inicial</label><input id="a2" type="date" value="${S.dataIni}"><p class="mut" style="margin:6px 0 0">O saldo inicial vale a partir desta data. Nos dias anteriores, o saldo começa em R$ 0,00 e soma só os lançamentos deles.</p><p class="mut" style="margin:10px 0 0">Cores do saldo: vermelho abaixo de 0, amarelo de 0 até o limite abaixo, verde claro acima dele e verde escuro a partir do segundo limite.</p><label>Amarelo vai até (R$)</label><input id="a3" type="number" step="0.01" inputmode="decimal" value="${S.limite}"><label>Verde escuro a partir de (R$)</label><input id="a4" type="number" step="0.01" inputmode="decimal" value="${limAlto()}"><button class="btn" id="sv">Salvar</button></div>
     <div class="sec">Avisos de vencimento (Telegram)</div><div class="blk" style="padding-bottom:14px"><p class="mut" style="margin:12px 0 0">Todo dia às 8h você recebe no Telegram o que vence no dia. Para isso, o app envia ao seu n8n uma agenda com <b>data, descrição e valor</b> dos próximos 120 dias. O saldo e as entradas não são enviados.</p>
     <label>Endereço do webhook do n8n</label><input id="av1" type="url" autocomplete="off" placeholder="https://..." value="${esc(avisosCfg().url)}">
     <label>O que avisar</label><div id="avt">${[['saida','Saídas'],['fatura','Faturas de cartão'],['diario','Diários'],['economia','Economias']].map(([k,n])=>`<label style="display:flex;align-items:center;gap:10px;margin:8px 0;font-size:15px;color:var(--tx)"><input type="checkbox" data-av="${k}" style="width:20px;height:20px" ${avisosCfg().tipos[k]?'checked':''}>${n}</label>`).join('')}</div>
@@ -299,7 +302,7 @@ function render(){
       toast('Enviando...');const r=await enviarAgenda(false);toast(r.ok?'Avisos salvos':'Salvei, mas o envio falhou')};
     $('#avt2').onclick=async()=>{const a=lerAv();avisosSave(a);if(!a.url){toast('Informe o endereço do webhook');return}
       toast('Enviando teste...');const r=await enviarAgenda(true);toast(r.ok?'Teste enviado. Veja o Telegram':'Falhou: '+(r.motivo||''))};
-    $('#sv').onclick=()=>{S.ini=+$('#a1').value||0;S.dataIni=$('#a2').value||hoje();S.limite=+$('#a3').value||0;inv();render();toast('Salvo')};
+    $('#sv').onclick=()=>{S.ini=+$('#a1').value||0;S.dataIni=$('#a2').value||hoje();const lm=+$('#a3').value||0,al=$('#a4').value===''?3000:+$('#a4').value;if(!(al>lm)){toast('O verde escuro precisa ser maior que o limite do amarelo');return}S.limite=lm;S.limiteAlto=al;inv();render();toast('Salvo')};
     $('#ex').onclick=exportar;$('#im').onclick=()=>$('#fi').click();
     $('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!Array.isArray(o.lancs))throw 0;const snap=JSON.stringify(S);S=o;inv();render();toast('Restaurado',()=>{S=JSON.parse(snap);inv();render()})}catch{toast('Arquivo inválido')}})};
     $('#ap').onclick=()=>comDesfazer('Tudo apagado',()=>{S={ini:0,dataIni:hoje(),limite:500,lancs:[]}})}
