@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0f1115"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Saldos"><title>Saldos</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--line:#262a33;--tx:#e8eaf0;--mut:#8b93a3;--ok:#3ecf8e;--warn:#f5c542;--bad:#ff5d5d;--in:#3ecf8e;--out:#ff7a59;--day:#5aa9ff;--eco:#b48cff}
+*{box-sizing:border-box}body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--tx);font:15px/1.35 system-ui,Arial,sans-serif;padding-bottom:78px}
+header{position:sticky;top:0;background:var(--bg);padding:12px 14px 8px;border-bottom:1px solid var(--line);z-index:5}
+h1{font-size:18px;margin:0 0 8px}.row{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:16px;padding:5px 12px;white-space:nowrap;font-size:13px}
+.chip.on{background:var(--tx);color:var(--bg);font-weight:600}
+.day{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.d{width:44px;text-align:center}.d b{font-size:17px;display:block}.d span{font-size:11px;color:var(--mut);text-transform:uppercase}
+.items{flex:1;min-width:0;font-size:13px}.it{display:flex;gap:6px;align-items:center;color:var(--mut)}.it i{width:8px;height:8px;border-radius:50%;flex:none}
+.it em{font-style:normal;color:var(--tx);margin-left:auto;white-space:nowrap}
+.sal{font-weight:700;font-size:15px;min-width:92px;text-align:right}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.today{background:#1a2030}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;color:var(--mut);font-size:12px;padding:6px 0}nav button.on{color:var(--tx)}
+nav .plus{flex:0 0 54px;height:54px;margin-top:-22px;border-radius:50%;background:var(--ok);color:#06210f;font-size:30px;font-weight:700}
+.grid{width:100%;table-layout:fixed;border-collapse:collapse;font-size:7px}.grid th:first-child{width:34px;font-size:8px}.grid th{color:var(--mut);position:sticky;top:0;background:var(--bg)}
+.grid td,.grid th{padding:1px;text-align:center}.cell{display:block;border-radius:2px;height:12px}
+.g-ok{background:#1d4a37}.g-warn{background:#5a4a14}.g-bad{background:#6a2424}
+.wrap{padding:12px 8px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.tot{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}.tot:last-child{border:0}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+input,select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px}
+.btn{background:var(--tx);color:var(--bg);border:0;border-radius:10px;padding:12px;font-weight:700;width:100%;margin-top:14px;font-size:15px}
+.btn.s{background:var(--card);color:var(--tx);border:1px solid var(--line)}.btn.r{background:#3a1c1c;color:var(--bad)}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;z-index:10}.modal.on{display:flex}
+.sheet{background:var(--card);width:100%;max-height:90vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:9px 0;border:1px solid var(--line);background:var(--bg);color:var(--tx);border-radius:8px}.seg button.on{outline:2px solid var(--tx)}
+.mut{color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1 id="tt">Saldos</h1><div class="row" id="bar"></div><div class="row" id="bar2" style="margin-top:6px"></div></header>
+<main id="main"></main>
+<nav><button data-v="saldos">Saldos</button><button data-v="horizonte">Horizonte</button><button class="plus" id="add">+</button><button data-v="totais">Totais</button><button data-v="ajustes">Ajustes</button></nav>
+<div class="modal" id="md"><div class="sheet" id="sh"></div></div>
+<script>
+const K='saldos.v1',$=s=>document.querySelector(s);
+const TIPOS={entrada:['Entrada','--in',1],saida:['Saída','--out',-1],diario:['Diário','--day',-1],economia:['Economia','--eco',-1]};
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],DS=['dom','seg','ter','qua','qui','sex','sáb'];
+let S=JSON.parse(localStorage.getItem(K)||'null')||{ini:0,dataIni:iso(new Date()),limite:500,lancs:[]};
+let view='saldos',filtro='todas',mesSel=null;
+function save(){localStorage.setItem(K,JSON.stringify(S))}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function pd(s){const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)}
+function dn(s){const[a,b,c]=s.split('-').map(Number);return Math.round(Date.UTC(a,b-1,c)/864e5)}
+const R=v=>(v<0?'-':'')+'R$ '+Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const cls=v=>v<0?'bad':v<S.limite?'warn':'ok';
+function ocorre(l,d){ // d = ISO
+  if(d<l.data||(l.fim&&d>l.fim))return false;
+  if(l.rec==='nenhuma')return d===l.data;
+  if(l.rec==='diaria')return true;
+  if(l.rec==='semanal')return (dn(d)-dn(l.data))%7===0;
+  if(l.rec==='mensal'){const a=pd(d),b=pd(l.data),ult=new Date(a.getFullYear(),a.getMonth()+1,0).getDate();return a.getDate()===Math.min(b.getDate(),ult)}
+  return false}
+let cache=null;
+function proj(){ // dias de dataIni até +24 meses
+  if(cache)return cache;
+  const ini=pd(S.dataIni),fim=new Date(ini.getFullYear(),ini.getMonth()+24,0),out=[];let saldo=S.ini;
+  for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+1)){
+    const k=iso(d),its=S.lancs.filter(l=>ocorre(l,k));
+    let net=0;its.forEach(l=>net+=TIPOS[l.tipo][2]*l.valor);saldo+=net;
+    out.push({k,d:new Date(d),its,net,saldo})}
+  return cache=out}
+function inv(){cache=null;save()}
+function meses(){const m=[];proj().forEach(x=>{const c=x.k.slice(0,7);if(!m.includes(c))m.push(c)});return m}
+function render(){
+  document.querySelectorAll('nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  const bar=$('#bar'),main=$('#main');bar.innerHTML='';$('#bar2').innerHTML='';$('#tt').textContent={saldos:'Saldos',horizonte:'Horizonte de saldos',totais:'Totais',ajustes:'Ajustes'}[view];
+  if(view==='saldos'){
+    const ms=meses();if(!mesSel||!ms.includes(mesSel))mesSel=ms.includes(iso(new Date()).slice(0,7))?iso(new Date()).slice(0,7):ms[0];
+    ms.slice(0,13).forEach(m=>bar.append(chip(MES[+m.slice(5)-1]+'/'+m.slice(2,4),mesSel===m,()=>{mesSel=m;render()})));
+    [['todas','Todas'],...Object.entries(TIPOS).map(([k,v])=>[k,v[0]])].forEach(([k,n])=>$('#bar2').append(chip(n,filtro===k,()=>{filtro=k;render()})));
+    const hoje=iso(new Date());
+    main.innerHTML=proj().filter(x=>x.k.startsWith(mesSel)).map(x=>{
+      const its=x.its.filter(l=>filtro==='todas'||l.tipo===filtro);
+      return `<div class="day ${x.k===hoje?'today':''}" data-k="${x.k}"><div class="d"><b>${x.d.getDate()}</b><span>${DS[x.d.getDay()]}</span></div>
+      <div class="items">${its.map(l=>`<div class="it"><i style="background:var(${TIPOS[l.tipo][1]})"></i>${esc(l.desc)}<em>${R(TIPOS[l.tipo][2]*l.valor)}</em></div>`).join('')||'<span class="mut">—</span>'}</div>
+      <div class="sal ${cls(x.saldo)}">${R(x.saldo)}</div></div>`}).join('');
+    main.querySelectorAll('.day').forEach(e=>e.onclick=()=>diaSheet(e.dataset.k));
+  }
+  if(view==='horizonte'){
+    const P=proj(),ms=meses(),by={};P.forEach(x=>by[x.k]=x);
+    let h='<div class="wrap"><p class="mut">Saldo no fim de cada dia. Verde: acima do limite. Amarelo: entre 0 e o limite. Vermelho: negativo. Toque para ver o valor.</p><table class="grid"><tr><th></th>'+Array.from({length:31},(_,i)=>`<th>${i+1}</th>`).join('')+'</tr>';
+    ms.forEach(m=>{h+=`<tr><th>${MES[+m.slice(5)-1]}/${m.slice(2,4)}</th>`;for(let d=1;d<=31;d++){const k=m+'-'+String(d).padStart(2,'0'),x=by[k];h+=x?`<td><span class="cell g-${cls(x.saldo)==='ok'?'ok':cls(x.saldo)==='warn'?'warn':'bad'}" data-k="${k}" data-v="${R(x.saldo)}"></span></td>`:'<td></td>'}h+='</tr>'});
+    main.innerHTML=h+'</table><div id="tip" class="card mut" style="margin-top:10px">Toque em um quadrado.</div></div>';
+    main.querySelectorAll('.cell').forEach(c=>c.onclick=()=>$('#tip').textContent=c.dataset.k.split('-').reverse().join('/')+': '+c.dataset.v);
+  }
+  if(view==='totais'){
+    const ms=meses(),P=proj();main.innerHTML='<div class="wrap">'+ms.slice(0,13).map(m=>{
+      const xs=P.filter(x=>x.k.startsWith(m)),t={entrada:0,saida:0,diario:0,economia:0};xs.forEach(x=>x.its.forEach(l=>t[l.tipo]+=l.valor));
+      const fim=xs[xs.length-1].saldo,min=Math.min(...xs.map(x=>x.saldo));
+      return `<div class="card"><b>${MES[+m.slice(5)-1]}/${m.slice(0,4)}</b>${Object.entries(TIPOS).map(([k,v])=>`<div class="tot"><span style="color:var(${v[1]})">${v[0]}</span><span>${R(t[k])}</span></div>`).join('')}
+      <div class="tot"><span>Menor saldo do mês</span><span class="${cls(min)}">${R(min)}</span></div><div class="tot"><span>Saldo no fim do mês</span><b class="${cls(fim)}">${R(fim)}</b></div></div>`}).join('')+'</div>'}
+  if(view==='ajustes'){
+    main.innerHTML=`<div class="wrap"><div class="card"><label>Saldo inicial (R$)</label><input id="a1" type="number" step="0.01" value="${S.ini}">
+    <label>Data do saldo inicial</label><input id="a2" type="date" value="${S.dataIni}">
+    <label>Limite do amarelo (saldo abaixo disso fica amarelo)</label><input id="a3" type="number" step="1" value="${S.limite}">
+    <button class="btn" id="sv">Salvar</button></div>
+    <div class="card"><b>Lançamentos (${S.lancs.length})</b>${S.lancs.map(l=>`<div class="tot"><span><i style="color:var(${TIPOS[l.tipo][1]})">●</i> ${esc(l.desc)}<br><span class="mut">${l.data.split('-').reverse().join('/')} · ${{nenhuma:'uma vez',diaria:'todo dia',semanal:'toda semana',mensal:'todo mês'}[l.rec]}${l.fim?' até '+l.fim.split('-').reverse().join('/'):''}</span></span><span>${R(l.valor)}</span></div>`).join('')||'<p class="mut">Nenhum ainda.</p>'}</div>
+    <div class="card"><b>Backup</b><p class="mut">Seus dados ficam só neste aparelho. Exporte de vez em quando.</p><button class="btn s" id="ex">Exportar arquivo</button><button class="btn s" id="im">Importar arquivo</button><input id="fi" type="file" accept=".json" hidden><button class="btn r" id="ap">Apagar tudo</button></div></div>`;
+    $('#sv').onclick=()=>{S.ini=+$('#a1').value||0;S.dataIni=$('#a2').value||iso(new Date());S.limite=+$('#a3').value||0;inv();render();toast()};
+    $('#ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='saldos-backup.json';a.click()};
+    $('#im').onclick=()=>$('#fi').click();$('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!Array.isArray(o.lancs))throw 0;S=o;inv();render()}catch{alert('Arquivo inválido')}})};
+    $('#ap').onclick=()=>{if(confirm('Apagar todos os dados?')){S={ini:0,dataIni:iso(new Date()),limite:500,lancs:[]};inv();render()}};
+  }}
+function toast(){const t=document.createElement('div');t.textContent='Salvo';t.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ok);color:#06210f;padding:6px 14px;border-radius:14px;z-index:20;font-weight:700';document.body.append(t);setTimeout(()=>t.remove(),1200)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function chip(n,on,f){const b=document.createElement('button');b.className='chip'+(on?' on':'');b.textContent=n;b.onclick=f;return b}
+function open_(h){$('#sh').innerHTML=h;$('#md').classList.add('on')}function close_(){$('#md').classList.remove('on')}
+$('#md').onclick=e=>{if(e.target.id==='md')close_()};
+function diaSheet(k){
+  const x=proj().find(y=>y.k===k);open_(`<b>${k.split('-').reverse().join('/')}</b> · saldo <span class="${cls(x.saldo)}">${R(x.saldo)}</span>
+  ${x.its.map(l=>`<div class="tot"><span style="color:var(${TIPOS[l.tipo][1]})">${esc(l.desc)}</span><span>${R(l.valor)} <button class="chip" data-del="${l.id}">apagar</button></span></div>`).join('')||'<p class="mut">Sem lançamentos neste dia.</p>'}
+  <button class="btn" id="nv">Novo lançamento neste dia</button><button class="btn s" id="fc">Fechar</button>`);
+  $('#fc').onclick=close_;$('#nv').onclick=()=>form(k);
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const l=S.lancs.find(z=>z.id==b.dataset.del);
+    if(l.rec==='nenhuma'){S.lancs=S.lancs.filter(z=>z!==l);inv();close_();render()}
+    else if(confirm('Este lançamento se repete. Apagar TODAS as repetições?\n(Cancelar = encerrar a repetição a partir deste dia)')){S.lancs=S.lancs.filter(z=>z!==l);inv();close_();render()}
+    else{const a=pd(k);a.setDate(a.getDate()-1);l.fim=iso(a);if(l.fim<l.data)S.lancs=S.lancs.filter(z=>z!==l);inv();close_();render()}})}
+function form(dia){
+  let tipo='saida';open_(`<b>Novo lançamento</b><div class="seg" style="margin-top:10px">${Object.entries(TIPOS).map(([k,v])=>`<button data-t="${k}" class="${k===tipo?'on':''}">${v[0]}</button>`).join('')}</div>
+  <label>Descrição</label><input id="f1" placeholder="Ex.: aluguel">
+  <label>Valor (R$)</label><input id="f2" type="number" step="0.01" inputmode="decimal">
+  <label>Data</label><input id="f3" type="date" value="${dia||iso(new Date())}">
+  <label>Repete</label><select id="f4"><option value="nenhuma">Uma vez</option><option value="diaria">Todo dia</option><option value="semanal">Toda semana</option><option value="mensal">Todo mês</option></select>
+  <label>Até (opcional)</label><input id="f5" type="date">
+  <button class="btn" id="ok">Adicionar</button><button class="btn s" id="cc">Cancelar</button>`);
+  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{tipo=b.dataset.t;document.querySelectorAll('.seg button').forEach(z=>z.classList.toggle('on',z===b))});
+  $('#cc').onclick=close_;
+  $('#ok').onclick=()=>{const v=+$('#f2').value;if(!(v>0)){alert('Informe um valor maior que zero');return}
+    S.lancs.push({id:Date.now()+Math.random(),desc:$('#f1').value.trim()||TIPOS[tipo][0],valor:v,tipo,data:$('#f3').value,rec:$('#f4').value,fim:$('#f5').value||null});
+    if(S.lancs[S.lancs.length-1].data<S.dataIni){S.dataIni=S.lancs[S.lancs.length-1].data}
+    inv();close_();render()}}
+document.querySelectorAll('nav button[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;scrollTo(0,0);render()});
+$('#add').onclick=()=>form();
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
