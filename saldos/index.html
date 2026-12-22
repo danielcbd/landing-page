@@ -145,7 +145,7 @@ function proj(){
   for(let d=new Date(first);d<=fim;d.setDate(d.getDate()+1)){
     const k=iso(d),its=S.lancs.filter(l=>ocorre(l,k)),t={entrada:0,saida:0,diario:0,economia:0};
     Object.entries(fat[k]||{}).forEach(([cid,itens])=>{const card=S.cartoes.find(z=>z.id==cid);if(!card)return;
-      const tot=Math.round(itens.reduce((a,i)=>a+i.valor*100,0))/100;its.push({id:'fat-'+k+'-'+cid,desc:'Fatura '+card.nome,valor:tot,tipo:'saida',rec:'nenhuma',fatura:true,banco:card.banco,itens})});
+      const tot=Math.round(itens.reduce((a,i)=>a+i.valor*100,0))/100;its.push({id:'fat-'+k+'-'+cid,desc:'Fatura '+card.nome,valor:tot,tipo:'saida',rec:'nenhuma',fatura:true,banco:card.banco,cartao:card.nome,itens})});
     let net=0;its.forEach(l=>{t[l.tipo]+=l.valor;net+=TIPOS[l.tipo][2]*l.valor});out.push({k,d:new Date(d),its,t,net:Math.round(net*100)/100,saldo:0})}
   const a=Math.max(0,out.findIndex(x=>x.k===S.dataIni));let sb=S.ini;
   for(let i=a;i<out.length;i++){sb=Math.round((sb+out[i].net)*100)/100;out[i].saldo=sb}
@@ -156,9 +156,11 @@ const AK='saldos.avisos';
 function avisosCfg(){let a={};try{a=JSON.parse(localStorage.getItem(AK)||'{}')}catch(e){}
   a.url=a.url||'';a.tipos=Object.assign({saida:true,fatura:true,diario:false,economia:false},a.tipos||{});return a}
 function avisosSave(a){localStorage.setItem(AK,JSON.stringify(a))}
+function rotuloCartao(banco,nome){const b=(BANCOS[banco]&&BANCOS[banco].t)?BANCOS[banco].n:'',n=String(nome||'').trim();
+  if(!b)return n||'Cartão';if(!n)return b;return n.toLowerCase().includes(b.toLowerCase())?n:b+' '+n}
 function montarAgenda(){
   const a=avisosCfg(),h=hoje(),lim=addDias(h,120),out=[];
-  proj().forEach(x=>{if(x.k<h||x.k>lim)return;x.its.forEach(l=>{const t=l.fatura?'fatura':l.tipo;if(t==='entrada'||!a.tipos[t])return;out.push({d:x.k,n:String(l.desc).slice(0,60),v:l.valor,t})})});
+  proj().forEach(x=>{if(x.k<h||x.k>lim)return;x.its.forEach(l=>{const t=l.fatura?'fatura':l.tipo;if(t==='entrada'||!a.tipos[t])return;out.push({d:x.k,n:(l.fatura?rotuloCartao(l.banco,l.cartao):String(l.desc)).slice(0,60),v:l.valor,t})})});
   return out}
 let tsync=null;
 function agendaSync(rapido){const a=avisosCfg();if(!a.url)return;clearTimeout(tsync);tsync=setTimeout(()=>enviarAgenda(false),rapido?300:2500)}
