@@ -542,7 +542,7 @@ function diaWire(k){
   document.querySelectorAll('#sh [data-ted]').forEach(b=>b.onclick=()=>form(null,null,null,S.transf.find(z=>z.id==b.dataset.ted)));
   document.querySelectorAll('#sh [data-tdel]').forEach(b=>b.onclick=()=>{const q=S.transf.find(z=>z.id==b.dataset.tdel);close_();comDesfazer('Transferência apagada',()=>{S.transf=S.transf.filter(z=>z!==q)})});
   const L=b=>S.lancs.find(z=>z.id==b.dataset.ed||z.id==b.dataset.del||z.id==b.dataset.end);
-  document.querySelectorAll('#sh [data-ed]').forEach(b=>b.onclick=()=>form(null,L(b)));
+  document.querySelectorAll('#sh [data-ed]').forEach(b=>b.onclick=()=>form(null,L(b),null,null,k));
   document.querySelectorAll('#sh [data-del]').forEach(b=>b.onclick=()=>{const l=L(b);close_();comDesfazer('Lançamento apagado',()=>{S.lancs=S.lancs.filter(z=>z!==l)})});
   document.querySelectorAll('#sh [data-end]').forEach(b=>b.onclick=()=>{const l=L(b),a=pd(k);a.setDate(a.getDate()-1);close_();comDesfazer('Repetição encerrada',()=>{l.fim=iso(a);if(l.fim<l.data)S.lancs=S.lancs.filter(z=>z!==l)})})}
 function diaSheet(k){form(k)}
@@ -551,10 +551,10 @@ function recentes(tipo){
   const src=tipo==='cartao'?[...S.compras].reverse().map(c=>({desc:c.desc,valor:c.total,cartaoId:c.cartaoId,np:c.parcelas,tags:c.tags})):[...S.lancs].reverse().filter(l=>l.tipo===tipo).map(l=>({desc:l.desc,valor:l.valor,rec:l.rec,tags:l.tags,contaId:l.contaId}));
   for(const r of src){const k=r.desc.toLowerCase();if(seen.has(k))continue;seen.add(k);out.push(r);if(out.length>=5)break}
   return out}
-function form(dia,l,c,t){
-  norm();const edit=!!(l||c||t);
+function form(dia,l,c,t,ocd){
+  norm();const edit=!!(l||c||t),ser=!!(l&&ocd&&l.rec!=='nenhuma'&&ocd!==l.data&&ocorre(l,ocd));
   const ut=S.ultTransf||{},okc=id=>id===''||!!contaOf(id);let de0=okc(ut.de)&&ut.de!==undefined?ut.de:(S.contas[0]?String(S.contas[0].id):''),pa0=(ut.para!==undefined&&okc(ut.para)&&ut.para!==de0)?ut.para:(S.contas.map(z=>String(z.id)).concat(['']).find(id=>id!==de0)||'');
-  const st={de:t?contaKey(t.de):de0,para:t?contaKey(t.para):pa0,tipo:t?'transf':c?'cartao':(l?l.tipo:'entrada'),data:l?l.data:c?c.data:t?t.data:(dia||hoje()),rec:l?l.rec:'nenhuma',cartaoId:c?c.cartaoId:(S.ultCartao&&S.cartoes.some(z=>z.id==S.ultCartao)?S.ultCartao:(cartoesOrd()[0]||{}).id),np:c?c.parcelas:1,tags:[...((l&&l.tags)||(c&&c.tags)||[])],contaId:l?contaKey(l.contaId):''};if(!l)st.contaId=ultConta(st.tipo);
+  const st={de:t?contaKey(t.de):de0,para:t?contaKey(t.para):pa0,tipo:t?'transf':c?'cartao':(l?l.tipo:'entrada'),data:l?(ser?ocd:l.data):c?c.data:t?t.data:(dia||hoje()),rec:l?l.rec:'nenhuma',cartaoId:c?c.cartaoId:(S.ultCartao&&S.cartoes.some(z=>z.id==S.ultCartao)?S.ultCartao:(cartoesOrd()[0]||{}).id),np:c?c.parcelas:1,tags:[...((l&&l.tags)||(c&&c.tags)||[])],contaId:l?contaKey(l.contaId):''};if(!l)st.contaId=ultConta(st.tipo);
   const tipos=[['entrada','Entrada'],['saida','Saída'],['diario','Diário'],['economia','Economia'],['cartao','Cartão de crédito']].concat(S.contas.length||t?[['transf','Transferência']]:[]);
   
   const chev=`<span class="cv">${I('down',16)}</span>`;
@@ -569,7 +569,7 @@ function form(dia,l,c,t){
   <div id="rcnt" class="chips" style="margin:8px 0 0"></div>
   <input id="f1" placeholder="Descrição (opcional)" value="${l?esc(l.desc):c?esc(c.desc):t?esc(t.desc||''):''}" style="margin-top:8px">
   <label id="tgw">Tags</label><div class="chips" id="rtg"></div><div id="tge2" style="display:none"></div>
-  <label>Dia</label><input id="f3" type="date" value="${st.data}">
+  ${ser?`<div class="mut" style="margin:10px 0 0;line-height:1.5;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px">Este lançamento se repete. Você está editando o de <b>${br(ocd)}</b>. Ao salvar, o app pergunta se vale daqui em diante ou para todos os meses.</div>`:''}<label>Dia</label><input id="f3" type="date" value="${st.data}">
   <div id="ncd"><label>Repetir</label><div class="sel"><select id="sr">${Object.entries(REC).map(([k,v])=>`<option value="${k}">${k==='nenhuma'?'Uma vez':v[0].toUpperCase()+v.slice(1)}</option>`).join('')}</select>${chev}</div><div id="ate" style="display:none"><label>Até (opcional)</label><input id="f5" type="date" value="${l&&l.fim?l.fim:''}"></div></div>
   <button class="btn" id="ok" style="margin-top:16px">${edit?'Salvar':'Adicionar'}</button>${!edit&&dia?'<div id="dit">'+diaItens(dia)+'</div>':''}`);
   const chip=(t,att,cls='')=>`<button class="cp ${cls}" ${att}>${t}</button>`;
@@ -621,7 +621,7 @@ function form(dia,l,c,t){
     const id=Date.now()+Math.random();S.cartoes.push({id,nome,banco:bco,fecha:f,vence:v});st.cartaoId=id;save();paint();prev()};
   if(edit)$('#dl').onclick=()=>{close_();comDesfazer('Lançamento apagado',()=>{S.lancs=S.lancs.filter(z=>z!==l);S.compras=S.compras.filter(z=>z!==c);S.transf=S.transf.filter(z=>z!==t)})};
   if(!edit&&dia)diaWire(dia);
-  $('#ok').onclick=()=>{const v=num($('#f2').value);
+  $('#ok').onclick=async()=>{const v=num($('#f2').value);
     if(!(v>0)){const e=$('.rs');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');$('#f2').focus();return}
     const snap=JSON.stringify(S),desc=$('#f1').value.trim();
     if(st.tipo==='transf'){if(st.de===st.para){toast('Escolha contas diferentes');return}
@@ -631,7 +631,14 @@ function form(dia,l,c,t){
       if(c)Object.assign(c,n);else S.compras.push({id:Date.now()+Math.random(),...n});
       S.ultCartao=st.cartaoId}
     else{const o={desc:desc||TIPOS[st.tipo][1],valor:v,tipo:st.tipo,data:st.data,rec:st.rec,fim:st.rec==='nenhuma'?null:($('#f5').value||null),tags:st.tags.slice(),contaId:contaKey(st.contaId)};
-      if(l)Object.assign(l,o);else S.lancs.push({id:Date.now()+Math.random(),...o});
+      if(l&&ser){
+        const J=x=>JSON.stringify(x),dif=!(o.desc===l.desc&&o.valor===l.valor&&o.tipo===l.tipo&&o.rec===l.rec&&(o.fim||null)===(l.fim||null)&&o.contaId===contaKey(l.contaId)&&J(o.tags)===J(l.tags||[])&&st.data===ocd);
+        if(!dif){close_();toast('Sem alterações');return}
+        const i=await ask('Alterar lançamento repetido','Você mudou o lançamento de <b>'+br(ocd)+'</b>. O que fazer?<br><br><b>Deste mês em diante:</b> os meses anteriores continuam como estão.<br><b>Todos os meses:</b> altera também os meses anteriores.',['Deste mês em diante','Todos os meses','Cancelar']);
+        if(i===2||i===undefined)return;
+        if(i===0){const ant=pd(ocd);ant.setDate(ant.getDate()-1);l.fim=iso(ant);S.lancs.push({id:Date.now()+Math.random(),...o,data:st.data,fim:o.fim&&o.fim>=st.data?o.fim:null})}
+        else Object.assign(l,o,{data:st.data!==ocd?st.data:l.data})}
+      else if(l)Object.assign(l,o);else S.lancs.push({id:Date.now()+Math.random(),...o});
 }
     if(st.tipo!=='cartao'&&st.tipo!=='transf'){S.ultConta=S.ultConta||{};S.ultConta[st.tipo==='entrada'?'e':'s']=contaKey(st.contaId)}
     if(!edit)S.ultTipo=st.tipo;
