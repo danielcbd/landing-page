@@ -75,7 +75,8 @@ function render(){
     ms.slice(0,13).forEach(m=>bar.append(chip(MES[+m.slice(5)-1]+'/'+m.slice(2,4),mesSel===m,()=>{mesSel=m;render()})));
     [['todas','Todas'],...Object.entries(TIPOS).map(([k,v])=>[k,v[0]])].forEach(([k,n])=>$('#bar2').append(chip(n,filtro===k,()=>{filtro=k;render()})));
     const hoje=iso(new Date());
-    main.innerHTML=proj().filter(x=>x.k.startsWith(mesSel)).map(x=>{
+    const velho=S.lancs.length&&(!S.ultimoBackup||dn(iso(new Date()))-dn(S.ultimoBackup)>7);
+    main.innerHTML=(velho?'<div class="card" style="margin:10px 14px;border-color:var(--warn)">Faça um backup: '+(S.ultimoBackup?'o último foi em '+S.ultimoBackup.split('-').reverse().join('/'):'você ainda não fez nenhum')+'. Ajustes &gt; Salvar backup.</div>':'')+proj().filter(x=>x.k.startsWith(mesSel)).map(x=>{
       const its=x.its.filter(l=>filtro==='todas'||l.tipo===filtro);
       return `<div class="day ${x.k===hoje?'today':''}" data-k="${x.k}"><div class="d"><b>${x.d.getDate()}</b><span>${DS[x.d.getDay()]}</span></div>
       <div class="items">${its.map(l=>`<div class="it"><i style="background:var(${TIPOS[l.tipo][1]})"></i>${esc(l.desc)}<em>${R(TIPOS[l.tipo][2]*l.valor)}</em></div>`).join('')||'<span class="mut">—</span>'}</div>
@@ -101,13 +102,20 @@ function render(){
     <label>Limite do amarelo (saldo abaixo disso fica amarelo)</label><input id="a3" type="number" step="1" value="${S.limite}">
     <button class="btn" id="sv">Salvar</button></div>
     <div class="card"><b>Lançamentos (${S.lancs.length})</b>${S.lancs.map(l=>`<div class="tot"><span><i style="color:var(${TIPOS[l.tipo][1]})">●</i> ${esc(l.desc)}<br><span class="mut">${l.data.split('-').reverse().join('/')} · ${{nenhuma:'uma vez',diaria:'todo dia',semanal:'toda semana',mensal:'todo mês'}[l.rec]}${l.fim?' até '+l.fim.split('-').reverse().join('/'):''}</span></span><span>${R(l.valor)}</span></div>`).join('')||'<p class="mut">Nenhum ainda.</p>'}</div>
-    <div class="card"><b>Backup</b><p class="mut">Seus dados ficam só neste aparelho. Exporte de vez em quando.</p><button class="btn s" id="ex">Exportar arquivo</button><button class="btn s" id="im">Importar arquivo</button><input id="fi" type="file" accept=".json" hidden><button class="btn r" id="ap">Apagar tudo</button></div></div>`;
+    <div class="card"><b>Backup</b><p class="mut">Seus dados ficam só neste aparelho. ${S.ultimoBackup?'Último backup: '+S.ultimoBackup.split('-').reverse().join('/')+'.':'Você ainda não fez backup.'}</p><button class="btn" id="ex">Salvar backup (Drive, e-mail...)</button><p class="mut">Abre o menu de compartilhar do celular. Escolha "Drive" para guardar na nuvem.</p><button class="btn s" id="im">Restaurar de um arquivo</button><input id="fi" type="file" accept=".json,application/json" hidden><button class="btn r" id="ap">Apagar tudo</button></div></div>`;
     $('#sv').onclick=()=>{S.ini=+$('#a1').value||0;S.dataIni=$('#a2').value||iso(new Date());S.limite=+$('#a3').value||0;inv();render();toast()};
-    $('#ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='saldos-backup.json';a.click()};
+    $('#ex').onclick=exportar;
     $('#im').onclick=()=>$('#fi').click();$('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!Array.isArray(o.lancs))throw 0;S=o;inv();render()}catch{alert('Arquivo inválido')}})};
     $('#ap').onclick=()=>{if(confirm('Apagar todos os dados?')){S={ini:0,dataIni:iso(new Date()),limite:500,lancs:[]};inv();render()}};
   }}
-function toast(){const t=document.createElement('div');t.textContent='Salvo';t.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ok);color:#06210f;padding:6px 14px;border-radius:14px;z-index:20;font-weight:700';document.body.append(t);setTimeout(()=>t.remove(),1200)}
+async function exportar(){
+  const nome='saldos-backup-'+iso(new Date())+'.json',f=new File([JSON.stringify(S)],nome,{type:'application/json'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Backup Saldos'})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nome;a.click()}
+    S.ultimoBackup=iso(new Date());save();render();toast('Backup salvo')
+  }catch(e){if(e&&e.name!=='AbortError')alert('Não foi possível exportar: '+e.message)}}
+function toast(m){const t=document.createElement('div');t.textContent=m||'Salvo';t.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ok);color:#06210f;padding:6px 14px;border-radius:14px;z-index:20;font-weight:700';document.body.append(t);setTimeout(()=>t.remove(),1200)}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function chip(n,on,f){const b=document.createElement('button');b.className='chip'+(on?' on':'');b.textContent=n;b.onclick=f;return b}
 function open_(h){$('#sh').innerHTML=h;$('#md').classList.add('on')}function close_(){$('#md').classList.remove('on')}
