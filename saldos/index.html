@@ -57,6 +57,8 @@ input:focus,select.f:focus{outline:0;border-color:#5a6070}
 .btn:active{transform:scale(.98)}.btn.s{background:#2a2e35;color:var(--tx)}.btn.r{background:none;color:#ff6b6b}
 .lnk{background:none;border:0;color:var(--mut);font-size:13px;padding:6px 8px}
 .lnk.r{color:#ff7b7b}
+.ibs{display:flex;gap:8px;flex:none}.ibt{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:#ffffff0a;color:var(--mut);display:flex;align-items:center;justify-content:center;padding:0;transition:background .15s,color .15s,transform .1s}.ibt svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ibt:hover{background:#ffffff14;color:var(--tx)}.ibt:active{transform:scale(.94)}.ibt.r{color:#ff7b7b;background:#ff7b7b12;border-color:#ff7b7b30}.ibt.r:hover{background:#ff7b7b24;color:#ff9a9a}
 .lr{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line2);transition:background .15s}.lr:active{background:#ffffff08}
 .lr .t{flex:1;min-width:0}.lr .t div+div:not(.tgs){color:var(--mut);font-size:12px;margin-top:1px}
 .md{position:fixed;inset:0;background:#000a;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s;z-index:10;display:flex;align-items:flex-end}
@@ -268,7 +270,7 @@ function tagsRel(){
 function tagsUI(){
   if(!$('#tgl'))return;
   const box=$('#tgl'),ed=$('#tge'),usos=id=>S.lancs.filter(l=>(l.tags||[]).includes(id)).length+S.compras.filter(c=>(c.tags||[]).includes(id)).length;
-  box.innerHTML=S.tags.map(t=>`<div class="tot"><span style="display:flex;gap:10px;align-items:center">${tagPill([t.id])}<span class="mut">${usos(t.id)} lançamento(s)</span></span><span><button class="lnk" data-te="${t.id}">editar</button><button class="lnk r" data-td="${t.id}">apagar</button></span></div>`).join('')||'<p class="mut" style="padding:8px 0">Nenhuma tag ainda.</p>';
+  box.innerHTML=S.tags.map(t=>`<div class="tot"><span style="display:flex;gap:10px;align-items:center">${tagPill([t.id])}<span class="mut">${usos(t.id)} lançamento(s)</span></span><span><span class="ibs"><button class="ibt" data-te="${t.id}" aria-label="editar tag" title="editar">${I('edit',17)}</button><button class="ibt r" data-td="${t.id}" aria-label="apagar tag" title="apagar">${I('trash',17)}</button></span></span></div>`).join('')||'<p class="mut" style="padding:8px 0">Nenhuma tag ainda.</p>';
   const abre=t=>{$('#tgn').style.display='none';ed.style.display='block';tagEditor(ed,t,tag=>{if(!t)S.tags.push(tag);inv();render();toast('Tag salva')},()=>render())};
   $('#tgn').onclick=()=>abre(null);
   box.querySelectorAll('[data-te]').forEach(b=>b.onclick=()=>abre(S.tags.find(x=>x.id===b.dataset.te)));
@@ -465,7 +467,7 @@ document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[
 document.addEventListener('touchend',e=>{if((view!=='saldos'&&view!=='dia')||$('#md').classList.contains('on'))return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8)(view==='dia'?diaNav:mudaMes)(dx<0?1:-1)},{passive:true});
 function contasUI(){
   const hj=proj().find(x=>x.k===hoje()),lista=$('#al');
-  lista.innerHTML=S.contas.map(c=>{const v=hj?(hj.sc[String(c.id)]||0):0;return `<div class="tot"><span style="display:flex;gap:10px;align-items:center">${bk(c.banco)}<span>${esc(c.nome)}<br><span class="mut">hoje <span class="${v<0?'neg':'pos'}">${R(v)}</span></span></span></span><span><button class="lnk" data-ae="${c.id}">editar</button><button class="lnk r" data-ad="${c.id}">apagar</button></span></div>`}).join('')||'<p class="mut" style="padding:8px 0">Nenhuma conta ainda. Sem contas, tudo conta como um saldo só.</p>';
+  lista.innerHTML=S.contas.map(c=>{const v=hj?(hj.sc[String(c.id)]||0):0;return `<div class="tot"><span style="display:flex;gap:10px;align-items:center">${bk(c.banco)}<span>${esc(c.nome)}<br><span class="mut">hoje <span class="${v<0?'neg':'pos'}">${R(v)}</span></span></span></span><span><span class="ibs"><button class="ibt" data-ae="${c.id}" aria-label="editar conta" title="editar">${I('edit',17)}</button><button class="ibt r" data-ad="${c.id}" aria-label="apagar conta" title="apagar">${I('trash',17)}</button></span></span></div>`}).join('')||'<p class="mut" style="padding:8px 0">Nenhuma conta ainda. Sem contas, tudo conta como um saldo só.</p>';
   lista.querySelectorAll('[data-ae]').forEach(b=>b.onclick=()=>contaPop(contaOf(b.dataset.ae)));
   lista.querySelectorAll('[data-ad]').forEach(b=>b.onclick=()=>{const c=contaOf(b.dataset.ad);comDesfazer('Conta apagada. Lançamentos ficam sem conta e o saldo inicial dela sai',()=>{S.contas=S.contas.filter(z=>z!==c)})});
   $('#anew').onclick=()=>contaPop(null)}
@@ -483,7 +485,7 @@ function cartaoUso(c){const h=hoje(),r2=v=>Math.round(v*100)/100,prox={};let com
 function cartoesUI(){
   const lista=$('#cl');
   lista.innerHTML=cartoesOrd().map(c=>{const u=cartaoUso(c),lim=+c.limite>0?+c.limite:0,disp=Math.round((lim-u.comp)*100)/100,pc=lim?Math.round(u.comp/lim*100):0,cor=pc>=90?'#c24444':pc>=70?'#c79a14':'#1f9a68';
-    return `<div class="ccd"><div class="h"><span style="display:flex;gap:10px;align-items:center;min-width:0">${bk(c.banco)}<span style="min-width:0"><b>${esc(c.nome)}</b><br><span class="mut">fecha dia ${c.fecha} · vence dia ${c.vence}${contaNome(c.contaId)?' · paga com '+esc(contaNome(c.contaId)):''}</span></span></span><span style="flex:none"><button class="lnk" data-e="${c.id}">editar</button><button class="lnk r" data-d="${c.id}">apagar</button></span></div>
+    return `<div class="ccd"><div class="h"><span style="display:flex;gap:10px;align-items:center;min-width:0">${bk(c.banco)}<span style="min-width:0"><b>${esc(c.nome)}</b><br><span class="mut">fecha dia ${c.fecha} · vence dia ${c.vence}${contaNome(c.contaId)?' · paga com '+esc(contaNome(c.contaId)):''}</span></span></span><span style="flex:none"><span class="ibs"><button class="ibt" data-e="${c.id}" aria-label="editar cartão" title="editar">${I('edit',17)}</button><button class="ibt r" data-d="${c.id}" aria-label="apagar cartão" title="apagar">${I('trash',17)}</button></span></span></div>
     ${lim?`<div class="ld"><span>${disp<0?'Acima do limite':'Disponível'}</span><b class="${disp<0?'neg':'pos'}">${R(Math.abs(disp))}</b></div><div class="bar"><b style="width:${Math.min(100,Math.max(pc?2:0,pc))}%;background:${cor}"></b></div><div class="lb"><span>Comprometido ${R(u.comp)}</span><span>${pc}% de ${R(lim)}</span></div>`
     :`<div class="ld"><span>Comprometido</span><b>${R(u.comp)}</b></div><div class="lb" style="margin-top:6px"><span><button class="lnk" data-e="${c.id}" style="padding:0;font-size:13px">definir o limite do cartão</button></span></div>`}
     ${u.pk?`<div class="lb" style="margin-top:8px"><span>Próxima fatura ${R(u.pv)}</span><span>vence ${u.pk.slice(8)}/${u.pk.slice(5,7)}</span></div>`:''}</div>`}).join('')||'<p class="mut" style="padding:8px 4px">Nenhum cartão cadastrado.</p>';
