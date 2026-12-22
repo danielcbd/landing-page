@@ -653,8 +653,9 @@ function detView(hd,main){
   main.innerHTML=`<div class="dt"><div class="tp">${ic}<span>${esc(tipo)}</span></div><h2>${esc(nome)}</h2><div class="vv">${R(valor)}</div><div class="dd">${dmy(k)}</div><h3>repete</h3><div class="rp">${esc(rep)}</div>${chips?`<h3>tags</h3><div class="c">${chips}</div>`:''}${extra}${cr?`<div class="ft">criado em ${p2(cr.getDate())}/${p2(cr.getMonth()+1)}/${cr.getFullYear()} às ${p2(cr.getHours())}:${p2(cr.getMinutes())}</div>`:''}</div>`;
   $('#tb').onclick=()=>{view='dia';scrollTo(0,0);render()};
   $('#ted').onclick=()=>detEditar(it);$('#tdl').onclick=()=>detApagar(it)}
+const occCompra=(c,k)=>{const p=parcelas(c).find(z=>z.k===k);if(!p)return '';const b=pd(c.data);return iso(mk(b.getFullYear(),b.getMonth()+p.n-1,b.getDate()))};
 function detEditar(it){const k=detSel.k;view='dia';render();
-  if(it.t==='l')form(null,it.o,null,null,k);else if(it.t==='c')form(null,null,it.o);else form(null,null,null,it.o)}
+  if(it.t==='l')form(null,it.o,null,null,k);else if(it.t==='c')form(null,null,it.o,null,it.o.rec==='mensal'?occCompra(it.o,k):undefined);else form(null,null,null,it.o)}
 async function detApagar(it){
   const o=it.o,k=detSel.k;
   if(it.t==='t'){view='dia';comDesfazer('Transferência apagada',()=>{S.transf=S.transf.filter(z=>z!==o)});return}
@@ -704,9 +705,9 @@ function recentes(tipo){
   for(const r of src){const k=r.desc.toLowerCase();if(seen.has(k))continue;seen.add(k);out.push(r);if(out.length>=5)break}
   return out}
 function form(dia,l,c,t,ocd,opt){
-  norm();const edit=!!(l||c||t),ser=!!(l&&ocd&&l.rec!=='nenhuma'&&ocd!==l.data&&ocorre(l,ocd));
+  norm();const edit=!!(l||c||t),ser=!!(l&&ocd&&l.rec!=='nenhuma'&&ocd!==l.data&&ocorre(l,ocd)),serc=!!(c&&ocd&&c.rec==='mensal'&&ocd>c.data);
   const ut=S.ultTransf||{},okc=id=>id===''||!!contaOf(id);let de0=okc(ut.de)&&ut.de!==undefined?ut.de:(S.contas[0]?String(S.contas[0].id):''),pa0=(ut.para!==undefined&&okc(ut.para)&&ut.para!==de0)?ut.para:(S.contas.map(z=>String(z.id)).concat(['']).find(id=>id!==de0)||'');
-  const st={de:t?contaKey(t.de):de0,para:t?contaKey(t.para):pa0,tipo:t?'transf':c?'cartao':(l?l.tipo:(opt&&opt.tipo)||'entrada'),data:l?(ser?ocd:l.data):c?c.data:t?t.data:(dia||hoje()),rec:l?l.rec:'nenhuma',cartaoId:c?c.cartaoId:(S.ultCartao&&S.cartoes.some(z=>z.id==S.ultCartao)?S.ultCartao:(cartoesOrd()[0]||{}).id),np:c?c.parcelas:1,rc:!!(c&&c.rec==='mensal'),rfim:(c&&c.fim)||'',tags:[...((l&&l.tags)||(c&&c.tags)||[])],contaId:l?contaKey(l.contaId):''};if(!l)st.contaId=ultConta(st.tipo);
+  const st={de:t?contaKey(t.de):de0,para:t?contaKey(t.para):pa0,tipo:t?'transf':c?'cartao':(l?l.tipo:(opt&&opt.tipo)||'entrada'),data:l?(ser?ocd:l.data):c?(serc?ocd:c.data):t?t.data:(dia||hoje()),rec:l?l.rec:'nenhuma',cartaoId:c?c.cartaoId:(S.ultCartao&&S.cartoes.some(z=>z.id==S.ultCartao)?S.ultCartao:(cartoesOrd()[0]||{}).id),np:c?c.parcelas:1,rc:!!(c&&c.rec==='mensal'),rfim:(c&&c.fim)||'',tags:[...((l&&l.tags)||(c&&c.tags)||[])],contaId:l?contaKey(l.contaId):''};if(!l)st.contaId=ultConta(st.tipo);
   const tipos=[['entrada','Entrada'],['saida','Saída'],['diario','Diário'],['economia','Economia'],['cartao','Cartão de crédito']].concat(S.contas.length||t?[['transf','Transferência']]:[]);
   
   const chev=`<span class="cv">${I('down',16)}</span>`;
@@ -789,7 +790,14 @@ function form(dia,l,c,t,ocd,opt){
     else if(st.tipo==='cartao'){if(!st.cartaoId)return;
       if(st.rc&&st.rfim&&st.rfim<st.data){toast('A data final precisa ser depois da primeira cobrança');return}
       const n={desc:desc||'Compra no cartão',total:v,cartaoId:st.cartaoId,parcelas:st.rc?1:st.np,data:st.data,rec:st.rc?'mensal':null,fim:st.rc?(st.rfim||null):null,tags:st.tags.slice()};
-      if(c)Object.assign(c,n);else S.compras.push({id:Date.now()+Math.random(),...n});
+      if(c&&serc){
+        const J=x=>JSON.stringify(x),dif=!(n.desc===c.desc&&n.total===c.total&&String(n.cartaoId)===String(c.cartaoId)&&n.rec===c.rec&&(n.fim||null)===(c.fim||null)&&J(n.tags)===J(c.tags||[])&&st.data===ocd);
+        if(!dif){close_();toast('Sem alterações');return}
+        const i=await ask('Alterar cobrança mensal','Você mudou a cobrança de <b>'+br(ocd)+'</b>. O que fazer?<br><br><b>Deste mês em diante:</b> os meses anteriores continuam como estão, com o cartão e o valor de antes.<br><b>Todos os meses:</b> altera também os meses anteriores.',['Deste mês em diante','Todos os meses','Cancelar']);
+        if(i===2||i===undefined)return;
+        if(i===0){const ant=pd(ocd);ant.setDate(ant.getDate()-1);c.fim=iso(ant);S.compras.push({id:Date.now()+Math.random(),...n,data:st.data,fim:n.fim&&n.fim>=st.data?n.fim:null})}
+        else Object.assign(c,n,{data:st.data!==ocd?st.data:c.data})}
+      else if(c)Object.assign(c,n);else S.compras.push({id:Date.now()+Math.random(),...n});
       S.ultCartao=st.cartaoId}
     else{const o={desc:desc||TIPOS[st.tipo][1],valor:v,tipo:st.tipo,data:st.data,rec:st.rec,fim:st.rec==='nenhuma'?null:($('#f5').value||null),tags:st.tags.slice(),contaId:contaKey(st.contaId)};
       if(l&&ser){
