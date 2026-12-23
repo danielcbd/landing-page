@@ -24,13 +24,12 @@ h1 span{color:var(--rhein)}
 .dk .v{font:900 clamp(34px,4.6vw,58px)/1 'Big Shoulders Display',sans-serif;margin:8px 0 0;white-space:nowrap}
 .dk.g{background:var(--rhein);color:#fff}.dk.g .k{color:var(--board)}
 .demo{background:#ffe3d9;border-left:6px solid var(--rhein);padding:12px 16px;margin:22px 0 0;font-size:14px;max-width:760px}
-.filt{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:2px solid var(--ink);margin:30px 0 0;padding:12px 0}
-.filt .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.q{flex:1 1 260px;min-width:0;border:2px solid var(--ink);background:#fff;padding:10px 14px;font:500 15px 'IBM Plex Sans',sans-serif;color:var(--ink)}
+.filt{position:sticky;top:0;z-index:20;background:var(--paper);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);margin:30px 0 0;padding:8px 0}
+.filt .wrap{display:flex;gap:10px;flex-wrap:nowrap;align-items:center}
+.q{flex:1 1 auto;min-width:0;height:40px;border:2px solid var(--ink);background:#fff;padding:0 12px;font:500 15px 'IBM Plex Sans',sans-serif;color:var(--ink)}
+.sel{flex:0 0 230px;min-width:0;height:40px;border:2px solid var(--ink);background:#fff;padding:0 10px;font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);cursor:pointer}
+.sel:focus{outline:3px solid var(--rhein);outline-offset:0}
 .q:focus{outline:3px solid var(--rhein);outline-offset:0}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{border:2px solid var(--ink);background:#fff;font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;padding:8px 12px;cursor:pointer;color:var(--ink)}
-.chip.on{background:var(--ink);color:var(--bt)}
 main{padding:26px 0 60px}
 .ev{background:#fff;border:2px solid var(--ink);margin-bottom:26px}
 .ev>.hd{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end;border-bottom:5px solid var(--ink);padding:20px 22px 16px}
@@ -58,8 +57,8 @@ mark{background:#ffd1c2;color:inherit;padding:0 2px}
 .vazio{border:2px dashed var(--ink);padding:30px;text-align:center;background:#fff}
 footer{border-top:5px solid var(--ink);background:#fff;padding:18px 0;font:500 12px 'IBM Plex Mono',monospace;color:var(--soft);letter-spacing:.06em}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-@media(max-width:820px){.tot,.cols{grid-template-columns:1fr}.col+.col{border-left:0;border-top:2px solid var(--ink)}.ev>.hd{grid-template-columns:1fr}.vals{justify-content:flex-start}.badge{font-size:10px;padding:6px 9px}.filt .wrap{flex-direction:column;align-items:stretch}.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.chip{white-space:nowrap;flex:none}}
-@media(max-width:520px){.it{grid-template-columns:1fr}.it .r,.it .vl{text-align:left}header.top img{height:34px}}
+@media(max-width:820px){.tot,.cols{grid-template-columns:1fr}.col+.col{border-left:0;border-top:2px solid var(--ink)}.ev>.hd{grid-template-columns:1fr}.vals{justify-content:flex-start}.badge{font-size:10px;padding:6px 9px}.q{font-size:16px}.sel{font-size:16px;letter-spacing:0;text-transform:none;font-weight:500}}
+@media(max-width:520px){.sel{flex:0 0 40%;width:40%;min-width:0;padding:0 4px}.filt .wrap{gap:8px}.it{grid-template-columns:1fr}.it .r,.it .vl{text-align:left}header.top img{height:34px}}
 </style></head><body>
 <div class="bar"></div>
 <header class="top"><div class="wrap"><img src="assets/rhein-wordmark.png" alt="Rhein Viagens"><span class="badge">Protótipo · dados fictícios</span></div></header>
@@ -68,7 +67,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 <p>Cada evento reúne as passagens e as hospedagens por cidade, com o comprovante da reserva, o cartão de embarque e a nota fiscal ao alcance de um clique.</p>
 <div class="tot" id="tot"></div>
 <div class="demo"><b>Protótipo de demonstração.</b> Cidades, pastores, valores e documentos são fictícios e servem apenas para ilustrar como o painel funcionará em 2027.</div></div></section>
-<div class="filt"><div class="wrap"><input class="q" id="q" type="search" placeholder="Buscar pastor ou cidade" autocomplete="off"><div class="chips" id="chips"></div></div></div>
+<div class="filt"><div class="wrap"><input class="q" id="q" type="search" placeholder="Buscar pastor ou cidade" autocomplete="off" aria-label="Buscar pastor ou cidade"><select class="sel" id="cid" aria-label="Filtrar por cidade"></select></div></div>
 <main><div class="wrap" id="evs"></div></main>
 <footer><div class="wrap"><span>RHEIN VIAGENS E TURISMO LTDA</span><span>rheinviagens.tur.br &nbsp;&middot;&nbsp; @rhein.viagens</span></div></footer>
 <script>
@@ -81,8 +80,7 @@ const sA=e=>e.aereo.reduce((x,i)=>x+i.v,0),sH=e=>e.hosp.reduce((x,i)=>x+i.v,0);
 let cidade='todas',busca='';
 function topo(){const a=EVENTOS.reduce((x,e)=>x+sA(e),0),h=EVENTOS.reduce((x,e)=>x+sH(e),0);
  $('#tot').innerHTML=`<div class="dk"><div class="k">Total de aéreo</div><div class="v">${R(a)}</div></div><div class="dk"><div class="k">Total de hospedagem</div><div class="v">${R(h)}</div></div><div class="dk g"><div class="k">Total geral</div><div class="v">${R(a+h)}</div></div>`}
-function chips(){$('#chips').innerHTML=['todas',...EVENTOS.map(e=>e.cidade)].map(c=>`<button class="chip${c===cidade?' on':''}" data-c="${esc(c)}" type="button">${c==='todas'?'Todas as cidades':esc(c)}</button>`).join('');
- document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cidade=b.dataset.c;chips();lista()})}
+function chips(){const s=$('#cid');s.innerHTML=['todas',...EVENTOS.map(e=>e.cidade)].map(c=>`<option value="${esc(c)}"${c===cidade?' selected':''}>${c==='todas'?(matchMedia('(max-width:520px)').matches?'Todas':'Todas as cidades'):esc(c)}</option>`).join('');s.onchange=()=>{cidade=s.value;lista()}}
 function hl(t){if(!busca)return esc(t);const n=norm(t),i=n.indexOf(busca);if(i<0)return esc(t);return esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+busca.length))+'</mark>'+esc(t.slice(i+busca.length))}
 function lista(){
  const ev=EVENTOS.filter(e=>(cidade==='todas'||e.cidade===cidade)&&(!busca||norm(e.cidade).includes(busca)||e.aereo.some(i=>norm(i.nome).includes(busca))));
@@ -95,5 +93,6 @@ function lista(){
   <div class="cols"><div class="col"><h3><span><i>01</i>Passagens aéreas</span><em>${R(a)}</em></h3>${e.aereo.map(i=>`<div class="it"><div><b>Pr. ${hl(i.nome)}</b></div><div class="r">${i.o} &rarr; ${i.d} &rarr; ${i.o}</div><a href="${esc(i.link)}" target="_blank" rel="noopener">Comprovante e cartão de embarque &nearr;</a><div class="vl">${R(i.v)}</div></div>`).join('')}</div>
   <div class="col"><h3><span><i>02</i>Hospedagem</span><em>${R(h)}</em></h3>${e.hosp.map(i=>`<div class="it"><div><b>${esc(i.hotel)}</b></div><div class="r">${i.noites} diárias · ${esc(i.per)}</div><a href="${esc(i.link)}" target="_blank" rel="noopener">Comprovante da reserva &nearr;</a><div class="vl">${R(i.v)}</div></div>`).join('')}</div></div></article>`}).join('')}
 $('#q').addEventListener('input',e=>{busca=norm(e.target.value.trim());lista()});
+const mq=matchMedia('(max-width:520px)');const ph=()=>{$('#q').placeholder=mq.matches?'Buscar pastor':'Buscar pastor ou cidade';chips()};ph();mq.addEventListener('change',ph);
 topo();chips();lista();
 </script></body></html>
