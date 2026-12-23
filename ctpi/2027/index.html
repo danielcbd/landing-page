@@ -1,0 +1,99 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Emissões e hospedagens 2027 | Rhein Viagens (protótipo)</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#efe7d6;--ink:#1d170f;--soft:#6e6353;--rhein:#ff4d23;--deep:#a82c10;--board:#17110a;--bt:#f3e7c9}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.5 'IBM Plex Sans',sans-serif}
+.bar{height:10px;background:var(--rhein)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+header.top{border-bottom:5px solid var(--ink);background:#fff}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:18px;padding-bottom:16px}
+header.top img{height:42px}
+.badge{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;background:var(--rhein);color:#fff;padding:7px 12px;white-space:nowrap}
+.lbl{font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.tag{font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--deep)}
+h1{font:900 clamp(46px,8.5vw,104px)/.88 'Big Shoulders Display',sans-serif;text-transform:uppercase;margin:10px 0 16px}
+h1 span{color:var(--rhein)}
+.hero{padding:46px 0 22px}.hero p{max-width:640px;color:var(--soft)}
+.tot{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:12px;margin:30px 0 4px}
+.dk{background:var(--board);color:var(--bt);padding:20px 24px}
+.dk .k{font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--rhein)}
+.dk .v{font:900 clamp(34px,4.6vw,58px)/1 'Big Shoulders Display',sans-serif;margin:8px 0 0;white-space:nowrap}
+.dk.g{background:var(--rhein);color:#fff}.dk.g .k{color:var(--board)}
+.demo{background:#ffe3d9;border-left:6px solid var(--rhein);padding:12px 16px;margin:22px 0 0;font-size:14px;max-width:760px}
+.filt{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:2px solid var(--ink);margin:30px 0 0;padding:12px 0}
+.filt .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.q{flex:1 1 260px;min-width:0;border:2px solid var(--ink);background:#fff;padding:10px 14px;font:500 15px 'IBM Plex Sans',sans-serif;color:var(--ink)}
+.q:focus{outline:3px solid var(--rhein);outline-offset:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2px solid var(--ink);background:#fff;font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;padding:8px 12px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--ink);color:var(--bt)}
+main{padding:26px 0 60px}
+.ev{background:#fff;border:2px solid var(--ink);margin-bottom:26px}
+.ev>.hd{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end;border-bottom:5px solid var(--ink);padding:20px 22px 16px}
+.ev h2{font:900 clamp(34px,5.4vw,54px)/.92 'Big Shoulders Display',sans-serif;text-transform:uppercase}
+.ev h2 i{font-style:normal;color:var(--rhein)}.ev h2 small{font:600 16px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--soft);margin-left:8px}
+.vals{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.val{border:2px solid var(--ink);padding:8px 14px;min-width:150px}
+.val .k{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.val b{display:block;font:900 30px/1 'Big Shoulders Display',sans-serif;color:var(--rhein)}
+.val.tt{background:var(--board);border-color:var(--board)}.val.tt .k{color:var(--rhein)}.val.tt b{color:var(--bt)}
+.mix{height:8px;display:flex;border-bottom:2px solid var(--ink)}.mix i{display:block;height:100%}.mix .a{background:var(--rhein)}.mix .h{background:var(--ink)}
+.nfbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 22px;background:#f7f1e3;border-bottom:2px solid var(--ink)}
+.nfbar .t{font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.btn{display:inline-block;text-decoration:none;font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--bt);padding:10px 16px;border:2px solid var(--ink)}
+.btn:hover{background:var(--rhein);border-color:var(--rhein);color:#fff}
+.cols{display:grid;grid-template-columns:1.35fr 1fr}
+.col{padding:16px 22px 12px}.col+.col{border-left:2px solid var(--ink)}
+h3{font:900 18px/1 'Big Shoulders Display',sans-serif;text-transform:uppercase;letter-spacing:.03em;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+h3 i{font-style:normal;color:var(--rhein);margin-right:8px}h3 em{font:600 13px 'IBM Plex Mono',monospace;font-style:normal;color:var(--soft);letter-spacing:.02em}
+.it{border-left:5px solid var(--rhein);padding:6px 0 8px 14px;margin-bottom:12px;display:grid;grid-template-columns:1fr auto;gap:2px 14px}
+.it b{font-weight:600}.it .r{font:500 13px 'IBM Plex Mono',monospace;color:var(--soft);text-align:right;white-space:nowrap}.it .vl{font:600 15px 'IBM Plex Mono',monospace;color:var(--ink);text-align:right;align-self:end}
+.it a{align-self:end;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--deep);text-decoration:none;margin-top:2px;width:max-content;border-bottom:2px solid transparent}
+.it a:hover{border-bottom-color:var(--rhein)}
+mark{background:#ffd1c2;color:inherit;padding:0 2px}
+.vazio{border:2px dashed var(--ink);padding:30px;text-align:center;background:#fff}
+footer{border-top:5px solid var(--ink);background:#fff;padding:18px 0;font:500 12px 'IBM Plex Mono',monospace;color:var(--soft);letter-spacing:.06em}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media(max-width:820px){.tot,.cols{grid-template-columns:1fr}.col+.col{border-left:0;border-top:2px solid var(--ink)}.ev>.hd{grid-template-columns:1fr}.vals{justify-content:flex-start}.badge{font-size:10px;padding:6px 9px}.filt .wrap{flex-direction:column;align-items:stretch}.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.chip{white-space:nowrap;flex:none}}
+@media(max-width:520px){.it{grid-template-columns:1fr}.it .r,.it .vl{text-align:left}header.top img{height:34px}}
+</style></head><body>
+<div class="bar"></div>
+<header class="top"><div class="wrap"><img src="assets/rhein-wordmark.png" alt="Rhein Viagens"><span class="badge">Protótipo · dados fictícios</span></div></header>
+<section class="hero"><div class="wrap"><div class="lbl">Rhein Viagens · Painel do cliente</div>
+<h1>Emissões e hospedagens <span>2027</span></h1>
+<p>Cada evento reúne as passagens e as hospedagens por cidade, com o comprovante da reserva, o cartão de embarque e a nota fiscal ao alcance de um clique.</p>
+<div class="tot" id="tot"></div>
+<div class="demo"><b>Protótipo de demonstração.</b> Cidades, pastores, valores e documentos são fictícios e servem apenas para ilustrar como o painel funcionará em 2027.</div></div></section>
+<div class="filt"><div class="wrap"><input class="q" id="q" type="search" placeholder="Buscar pastor ou cidade" autocomplete="off"><div class="chips" id="chips"></div></div></div>
+<main><div class="wrap" id="evs"></div></main>
+<footer><div class="wrap"><span>RHEIN VIAGENS E TURISMO LTDA</span><span>rheinviagens.tur.br &nbsp;&middot;&nbsp; @rhein.viagens</span></div></footer>
+<script>
+const EVENTOS=[{"id": "gyn", "cidade": "Goiânia", "uf": "GO", "data": "05 a 07 de março de 2027", "nf": {"num": 101, "data": "15/02/2027", "link": "docs/nf-gyn.pdf"}, "aereo": [{"nome": "Marcos Vinícius Tavares", "o": "VIX", "d": "GYN", "v": 1420, "link": "docs/em-gyn-1.pdf", "loc": "HK7ZQ2"}, {"nome": "Elias Monteiro Duarte", "o": "CNF", "d": "GYN", "v": 980, "link": "docs/em-gyn-2.pdf", "loc": "H9D834"}, {"nome": "Gabriel Antunes Rocha", "o": "REC", "d": "GYN", "v": 2150, "link": "docs/em-gyn-3.pdf", "loc": "W43P2J"}, {"nome": "Samuel Ferraz Lacerda", "o": "CWB", "d": "GYN", "v": 1310, "link": "docs/em-gyn-4.pdf", "loc": "EC88AQ"}, {"nome": "Tiago Brandão Nogueira", "o": "GIG", "d": "GYN", "v": 1175, "link": "docs/em-gyn-5.pdf", "loc": "R94R6J"}], "hosp": [{"hotel": "Hotel Brisa Central", "noites": 3, "per": "05/03 a 08/03", "v": 3890, "link": "docs/hs-gyn-1.pdf"}, {"hotel": "Residencial Jardim das Palmeiras", "noites": 3, "per": "05/03 a 08/03", "v": 2240, "link": "docs/hs-gyn-2.pdf"}]}, {"id": "ssa", "cidade": "Salvador", "uf": "BA", "data": "16 a 18 de abril de 2027", "nf": {"num": 102, "data": "26/03/2027", "link": "docs/nf-ssa.pdf"}, "aereo": [{"nome": "Davi Cordeiro Medeiros", "o": "GRU", "d": "SSA", "v": 1890, "link": "docs/em-ssa-1.pdf", "loc": "PBPQ46"}, {"nome": "Joaquim Salgado Prado", "o": "BSB", "d": "SSA", "v": 1460, "link": "docs/em-ssa-2.pdf", "loc": "228PTC"}, {"nome": "Renato Albuquerque Teles", "o": "POA", "d": "SSA", "v": 2780, "link": "docs/em-ssa-3.pdf", "loc": "JDRCMD"}, {"nome": "Fabrício Lemos Valadares", "o": "VIX", "d": "SSA", "v": 1295, "link": "docs/em-ssa-4.pdf", "loc": "S6W39P"}, {"nome": "Otávio Bastos Carvalhal", "o": "CNF", "d": "SSA", "v": 1120, "link": "docs/em-ssa-5.pdf", "loc": "39N2VE"}, {"nome": "Leandro Vasconcelos Amaral", "o": "FOR", "d": "SSA", "v": 990, "link": "docs/em-ssa-6.pdf", "loc": "DD37CQ"}], "hosp": [{"hotel": "Hotel Vista Mar Pelourinho", "noites": 3, "per": "16/04 a 19/04", "v": 4620, "link": "docs/hs-ssa-1.pdf"}, {"hotel": "Pousada Mirante do Farol", "noites": 3, "per": "16/04 a 19/04", "v": 2780, "link": "docs/hs-ssa-2.pdf"}]}, {"id": "poa", "cidade": "Porto Alegre", "uf": "RS", "data": "21 a 23 de maio de 2027", "nf": {"num": 103, "data": "30/04/2027", "link": "docs/nf-poa.pdf"}, "aereo": [{"nome": "Estevão Pimentel Rangel", "o": "REC", "d": "POA", "v": 3120, "link": "docs/em-poa-1.pdf", "loc": "JQKFL2"}, {"nome": "Mateus Figueiredo Sampaio", "o": "VIX", "d": "POA", "v": 1980, "link": "docs/em-poa-2.pdf", "loc": "DCLW3C"}, {"nome": "Ícaro Menezes Torquato", "o": "GIG", "d": "POA", "v": 1540, "link": "docs/em-poa-3.pdf", "loc": "R9G8SN"}, {"nome": "Raul Sant'Anna Beltrão", "o": "BSB", "d": "POA", "v": 1860, "link": "docs/em-poa-4.pdf", "loc": "4X5U3W"}], "hosp": [{"hotel": "Hotel Pátio Verde", "noites": 3, "per": "21/05 a 24/05", "v": 4150, "link": "docs/hs-poa-1.pdf"}]}, {"id": "mao", "cidade": "Manaus", "uf": "AM", "data": "11 a 13 de junho de 2027", "nf": {"num": 104, "data": "21/05/2027", "link": "docs/nf-mao.pdf"}, "aereo": [{"nome": "Heitor Camargo Vilela", "o": "GRU", "d": "MAO", "v": 2890, "link": "docs/em-mao-1.pdf", "loc": "2S5JCS"}, {"nome": "Lucas Furtado Barreto", "o": "CNF", "d": "MAO", "v": 3240, "link": "docs/em-mao-2.pdf", "loc": "AF6A2R"}, {"nome": "Nicolau Esteves Moraes", "o": "BSB", "d": "MAO", "v": 2150, "link": "docs/em-mao-3.pdf", "loc": "YR77ZP"}, {"nome": "André Quintela Faria", "o": "VIX", "d": "MAO", "v": 3470, "link": "docs/em-mao-4.pdf", "loc": "Z9DQF8"}, {"nome": "Marcos Vinícius Tavares", "o": "VIX", "d": "MAO", "v": 3380, "link": "docs/em-mao-5.pdf", "loc": "3P5KBW"}], "hosp": [{"hotel": "Grand Hotel Rio Claro", "noites": 3, "per": "11/06 a 14/06", "v": 5280, "link": "docs/hs-mao-1.pdf"}, {"hotel": "Hotel Igarapé Plaza", "noites": 3, "per": "11/06 a 14/06", "v": 3190, "link": "docs/hs-mao-2.pdf"}]}, {"id": "fln", "cidade": "Florianópolis", "uf": "SC", "data": "13 a 15 de agosto de 2027", "nf": {"num": 105, "data": "23/07/2027", "link": "docs/nf-fln.pdf"}, "aereo": [{"nome": "Joaquim Salgado Prado", "o": "BSB", "d": "FLN", "v": 1760, "link": "docs/em-fln-1.pdf", "loc": "7HLJEH"}, {"nome": "Samuel Ferraz Lacerda", "o": "CWB", "d": "FLN", "v": 890, "link": "docs/em-fln-2.pdf", "loc": "QBGMAU"}, {"nome": "Elias Monteiro Duarte", "o": "CNF", "d": "FLN", "v": 1340, "link": "docs/em-fln-3.pdf", "loc": "W9DB4R"}, {"nome": "Tiago Brandão Nogueira", "o": "GIG", "d": "FLN", "v": 1215, "link": "docs/em-fln-4.pdf", "loc": "GP9NDN"}, {"nome": "Davi Cordeiro Medeiros", "o": "GRU", "d": "FLN", "v": 1090, "link": "docs/em-fln-5.pdf", "loc": "JY7Y6C"}], "hosp": [{"hotel": "Hotel Maré Alta", "noites": 3, "per": "13/08 a 16/08", "v": 4380, "link": "docs/hs-fln-1.pdf"}]}, {"id": "bel", "cidade": "Belém", "uf": "PA", "data": "08 a 10 de outubro de 2027", "nf": {"num": 106, "data": "17/09/2027", "link": "docs/nf-bel.pdf"}, "aereo": [{"nome": "Gabriel Antunes Rocha", "o": "REC", "d": "BEL", "v": 2260, "link": "docs/em-bel-1.pdf", "loc": "3LG27S"}, {"nome": "Renato Albuquerque Teles", "o": "POA", "d": "BEL", "v": 3650, "link": "docs/em-bel-2.pdf", "loc": "JFS3HG"}, {"nome": "Fabrício Lemos Valadares", "o": "VIX", "d": "BEL", "v": 3120, "link": "docs/em-bel-3.pdf", "loc": "CCR7NC"}, {"nome": "Leandro Vasconcelos Amaral", "o": "FOR", "d": "BEL", "v": 1480, "link": "docs/em-bel-4.pdf", "loc": "JKE7WB"}, {"nome": "Caio Domingues Ribeiro", "o": "GRU", "d": "BEL", "v": 2740, "link": "docs/em-bel-5.pdf", "loc": "DA6H22"}], "hosp": [{"hotel": "Hotel Mangal das Garças", "noites": 3, "per": "08/10 a 11/10", "v": 3960, "link": "docs/hs-bel-1.pdf"}, {"hotel": "Pousada Ver-o-Peso Real", "noites": 3, "per": "08/10 a 11/10", "v": 2490, "link": "docs/hs-bel-2.pdf"}]}];
+const $=s=>document.querySelector(s);
+const R=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const sA=e=>e.aereo.reduce((x,i)=>x+i.v,0),sH=e=>e.hosp.reduce((x,i)=>x+i.v,0);
+let cidade='todas',busca='';
+function topo(){const a=EVENTOS.reduce((x,e)=>x+sA(e),0),h=EVENTOS.reduce((x,e)=>x+sH(e),0);
+ $('#tot').innerHTML=`<div class="dk"><div class="k">Total de aéreo</div><div class="v">${R(a)}</div></div><div class="dk"><div class="k">Total de hospedagem</div><div class="v">${R(h)}</div></div><div class="dk g"><div class="k">Total geral</div><div class="v">${R(a+h)}</div></div>`}
+function chips(){$('#chips').innerHTML=['todas',...EVENTOS.map(e=>e.cidade)].map(c=>`<button class="chip${c===cidade?' on':''}" data-c="${esc(c)}" type="button">${c==='todas'?'Todas as cidades':esc(c)}</button>`).join('');
+ document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cidade=b.dataset.c;chips();lista()})}
+function hl(t){if(!busca)return esc(t);const n=norm(t),i=n.indexOf(busca);if(i<0)return esc(t);return esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+busca.length))+'</mark>'+esc(t.slice(i+busca.length))}
+function lista(){
+ const ev=EVENTOS.filter(e=>(cidade==='todas'||e.cidade===cidade)&&(!busca||norm(e.cidade).includes(busca)||e.aereo.some(i=>norm(i.nome).includes(busca))));
+ if(!ev.length){$('#evs').innerHTML='<div class="vazio"><b>Nada encontrado.</b><br><span class="lbl">Tente outro nome ou cidade.</span></div>';return}
+ $('#evs').innerHTML=ev.map(e=>{const a=sA(e),h=sH(e),t=a+h,pa=Math.round(a/t*100);
+  return `<article class="ev"><div class="hd"><div><div class="tag">${esc(e.data)}</div><h2><i>/</i> ${hl(e.cidade)}<small>${esc(e.uf)}</small></h2></div>
+  <div class="vals"><div class="val"><div class="k">Aéreo</div><b>${R(a)}</b></div><div class="val"><div class="k">Hospedagem</div><b>${R(h)}</b></div><div class="val tt"><div class="k">Total do evento</div><b>${R(t)}</b></div></div></div>
+  <div class="mix" title="Aéreo ${pa}% · Hospedagem ${100-pa}%"><i class="a" style="width:${pa}%"></i><i class="h" style="width:${100-pa}%"></i></div>
+  <div class="nfbar"><span class="t">Nota fiscal do evento · nº ${e.nf.num} · emitida em ${esc(e.nf.data)}</span><a class="btn" href="${esc(e.nf.link)}" target="_blank" rel="noopener">Abrir nota fiscal &nearr;</a></div>
+  <div class="cols"><div class="col"><h3><span><i>01</i>Passagens aéreas</span><em>${R(a)}</em></h3>${e.aereo.map(i=>`<div class="it"><div><b>Pr. ${hl(i.nome)}</b></div><div class="r">${i.o} &rarr; ${i.d} &rarr; ${i.o}</div><a href="${esc(i.link)}" target="_blank" rel="noopener">Comprovante e cartão de embarque &nearr;</a><div class="vl">${R(i.v)}</div></div>`).join('')}</div>
+  <div class="col"><h3><span><i>02</i>Hospedagem</span><em>${R(h)}</em></h3>${e.hosp.map(i=>`<div class="it"><div><b>${esc(i.hotel)}</b></div><div class="r">${i.noites} diárias · ${esc(i.per)}</div><a href="${esc(i.link)}" target="_blank" rel="noopener">Comprovante da reserva &nearr;</a><div class="vl">${R(i.v)}</div></div>`).join('')}</div></div></article>`}).join('')}
+$('#q').addEventListener('input',e=>{busca=norm(e.target.value.trim());lista()});
+topo();chips();lista();
+</script></body></html>
