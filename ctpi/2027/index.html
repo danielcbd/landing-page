@@ -166,16 +166,22 @@ function vEv(){const sel=V.c==='todas'?null:DATA.eventos.find(e=>e.id===V.c);
  <div class="filt"><input class="q" id="q" type="search" placeholder="Buscar pastor ou cidade" autocomplete="off" aria-label="Buscar pastor ou cidade" value="${esc(busca)}"></div><div id="evs"></div>`;
  $('#q').oninput=e=>{busca=norm(e.target.value.trim());evLista()};evLista()}
 function hl(t){if(!busca)return esc(t);const n=norm(t),i=n.indexOf(busca);if(i<0)return esc(t);return esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+busca.length))+'</mark>'+esc(t.slice(i+busca.length))}
-function evLista(){const base=DATA.eventos.filter(e=>V.c==='todas'||e.id===V.c);const a=base.reduce((x,e)=>x+sA(e),0),h=base.reduce((x,e)=>x+sH(e),0);
- $('#tot').innerHTML=`<div class="dk"><div class="k">Total de aéreo</div><div class="v">${R(a)}</div></div><div class="dk"><div class="k">Total de hospedagem</div><div class="v">${R(h)}</div></div><div class="dk g"><div class="k">Total geral</div><div class="v">${R(a+h)}</div></div>`;
- const ev=base.filter(e=>!busca||norm(e.cidade).includes(busca)||e.aereo.some(i=>norm(i.nome).includes(busca)));
- if(!ev.length){$('#evs').innerHTML='<div class="vazio"><b>Nada encontrado.</b><br><span class="lbl">Tente outro nome ou cidade.</span></div>';return}
- $('#evs').innerHTML=ev.map(e=>{const a=sA(e),h=sH(e),t=a+h,pa=Math.round(a/t*100);
-  return `<article class="ev"><div class="hd"><div><div class="tag">${esc(e.data)}</div><h2><i>/</i> ${hl(e.cidade)}<small>${esc(e.uf)}</small></h2></div><div class="vals"><div class="val"><div class="k">Aéreo</div><b>${R(a)}</b></div><div class="val"><div class="k">Hospedagem</div><b>${R(h)}</b></div><div class="val tt"><div class="k">Total do evento</div><b>${R(t)}</b></div></div></div>
+function evLista(){
+ const base=DATA.eventos.filter(e=>V.c==='todas'||e.id===V.c);
+ /* busca por cidade mostra o evento todo; busca por pastor mostra so a(s) passagem(ns) dele */
+ const vis=base.map(e=>{const cid=!busca||norm(e.cidade).includes(busca);const rows=cid?e.aereo:e.aereo.filter(i=>norm(i.nome).includes(busca));return{e,cid,rows}}).filter(x=>x.cid||x.rows.length);
+ const hasH=vis.some(x=>x.cid);
+ const a=vis.reduce((s,x)=>s+x.rows.reduce((y,i)=>y+i.v,0),0),h=vis.reduce((s,x)=>s+(x.cid?sH(x.e):0),0);
+ $('#tot').innerHTML=`<div class="dk"><div class="k">Total de aéreo</div><div class="v">${R(a)}</div></div><div class="dk"><div class="k">Total de hospedagem</div><div class="v">${hasH?R(h):'&mdash;'}</div></div><div class="dk g"><div class="k">Total geral</div><div class="v">${R(a+h)}</div></div>`;
+ if(!vis.length){$('#evs').innerHTML='<div class="vazio"><b>Nada encontrado.</b><br><span class="lbl">Tente outro nome ou cidade.</span></div>';return}
+ $('#evs').innerHTML=vis.map(({e,cid,rows})=>{const ea=rows.reduce((x,i)=>x+i.v,0),eh=sH(e),t=ea+eh,pa=Math.round(ea/t*100);
+  const lin=rows.map(i=>`<div class="it"><div><b>Pr. ${hl(i.nome)}</b></div><div class="r">${i.o} &rarr; ${i.d} &rarr; ${i.o}</div><a href="${esc(i.link)}" target="_blank" rel="noopener">Comprovante e cartão de embarque &nearr;</a><div class="vl">${R(i.v)}</div></div>`).join('');
+  if(!cid)return `<article class="ev"><div class="hd"><div><div class="tag">${esc(e.data)}</div><h2><i>/</i> ${esc(e.cidade)}<small>${esc(e.uf)}</small></h2></div><div class="vals"><div class="val tt"><div class="k">Passagem${rows.length===1?'':'s'} do pastor</div><b>${R(ea)}</b></div></div></div><div class="col"><h3><span><i>01</i>Passagens aéreas</span></h3>${lin}</div></article>`;
+  return `<article class="ev"><div class="hd"><div><div class="tag">${esc(e.data)}</div><h2><i>/</i> ${hl(e.cidade)}<small>${esc(e.uf)}</small></h2></div><div class="vals"><div class="val"><div class="k">Aéreo</div><b>${R(ea)}</b></div><div class="val"><div class="k">Hospedagem</div><b>${R(eh)}</b></div><div class="val tt"><div class="k">Total do evento</div><b>${R(t)}</b></div></div></div>
   <div class="mix" title="Aéreo ${pa}% · Hospedagem ${100-pa}%"><i class="a" style="width:${pa}%"></i><i class="h" style="width:${100-pa}%"></i></div>
   <div class="nfbar"><span class="t">Nota fiscal do evento · nº ${e.nf.num} · emitida em ${esc(e.nf.data)}</span><a class="btn" href="${esc(e.nf.link)}" target="_blank" rel="noopener">Abrir nota fiscal &nearr;</a></div>
-  <div class="cols"><div class="col"><h3><span><i>01</i>Passagens aéreas</span><em>${R(a)}</em></h3>${e.aereo.map(i=>`<div class="it"><div><b>Pr. ${hl(i.nome)}</b></div><div class="r">${i.o} &rarr; ${i.d} &rarr; ${i.o}</div><a href="${esc(i.link)}" target="_blank" rel="noopener">Comprovante e cartão de embarque &nearr;</a><div class="vl">${R(i.v)}</div></div>`).join('')}</div>
-  <div class="col"><h3><span><i>02</i>Hospedagem</span><em>${R(h)}</em></h3>${e.hosp.map(i=>`<div class="it"><div><b>${esc(i.hotel)}</b></div><div class="r">${i.noites} diárias · ${esc(i.per)}</div><a href="${esc(i.link)}" target="_blank" rel="noopener">Comprovante da reserva &nearr;</a><div class="vl">${R(i.v)}</div></div>`).join('')}</div></div></article>`}).join('')}
+  <div class="cols"><div class="col"><h3><span><i>01</i>Passagens aéreas</span><em>${R(ea)}</em></h3>${lin}</div>
+  <div class="col"><h3><span><i>02</i>Hospedagem</span><em>${R(eh)}</em></h3>${e.hosp.map(i=>`<div class="it"><div><b>${esc(i.hotel)}</b></div><div class="r">${i.noites} diárias · ${esc(i.per)}</div><a href="${esc(i.link)}" target="_blank" rel="noopener">Comprovante da reserva &nearr;</a><div class="vl">${R(i.v)}</div></div>`).join('')}</div></div></article>`}).join('')}
 /* abrir comprovante (seed = pdf estatico; envio = arquivo salvo no navegador) */
 async function abrirArq(id){const it=todos().find(i=>i.id===id);if(!it)return;if(it.link){window.open(it.link,'_blank','noopener');return}
  const w=window.open('','_blank');try{const b=await getF(id);if(!b)throw 0;const u=URL.createObjectURL(b);if(w)w.location.href=u;else{const a=document.createElement('a');a.href=u;a.download=it.arq;a.click()}setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(_){if(w)w.close();toast('Arquivo não encontrado neste navegador.')}}
