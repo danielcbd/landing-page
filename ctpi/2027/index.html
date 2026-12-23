@@ -105,7 +105,7 @@ mark{background:#ffd1c2;color:inherit;padding:0 2px}
 @media(max-width:520px){.it{grid-template-columns:1fr}.it .r,.it .vl{text-align:left}.q{font-size:16px}.sel{flex:0 0 40%;font-size:16px;letter-spacing:0;text-transform:none;font-weight:500}.tb .who{display:none}.badge{font-size:10px;padding:6px 8px}}
 </style></head><body>
 <div class="bar"></div>
-<section id="login"><div class="top"><div class="in"><img src="assets/rhein-wordmark.png" alt="Rhein Viagens"><span class="badge">Protótipo · dados fictícios</span></div></div>
+<section id="login"><div class="top"><div class="in"><img src="assets/rhein-wordmark.png" alt="Rhein Viagens"></div></div>
 <div class="lg"><form class="lc" id="lf" autocomplete="on"><div class="tag">Rhein Viagens · Painel do cliente</div><h1>Entrar no painel <span>2027</span></h1><p>Acesse com o e-mail e a senha cadastrados.</p>
 <label for="le">E-mail</label><input id="le" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="email">
 <label for="lp">Senha</label><input id="lp" type="password" autocomplete="current-password">
@@ -154,7 +154,7 @@ function side(){const ad=U.role==='admin',pend=todos().filter(i=>stOf(i)==='Pend
  $('#side').innerHTML=h;
  $('#side').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{V={t:b.dataset.t,c:b.dataset.c||'todas'};busca='';document.body.classList.remove('menu');render();scrollTo(0,0)});
  const tg=$('#side [data-a=tog]');if(tg)tg.onclick=()=>{evOpen=!evOpen;if(evOpen&&V.t!=='ev'){V={t:'ev',c:'todas'};document.body.classList.remove('menu');render()}else side()}}
-function topbar(){$('#tb').innerHTML=`<div class="l"><button class="hb" id="hb" type="button" aria-label="Abrir menu">&#9776;</button><span class="badge">Protótipo · dados fictícios</span></div><div class="r"><div class="who"><b>${esc(U.nome)}</b><span>${U.role==='admin'?'Admin master':'Pastor'}</span></div><button class="btn s mini" id="sx" type="button">Sair</button></div>`;
+function topbar(){$('#tb').innerHTML=`<div class="l"><button class="hb" id="hb" type="button" aria-label="Abrir menu">&#9776;</button><span class="badge">Protótipo de demonstração.</span></div><div class="r"><div class="who"><b>${esc(U.nome)}</b><span>${U.role==='admin'?'Admin master':'Pastor'}</span></div><button class="btn s mini" id="sx" type="button">Sair</button></div>`;
  $('#hb').onclick=()=>document.body.classList.toggle('menu');$('#sx').onclick=sair}
 $('#ov').onclick=()=>document.body.classList.remove('menu');
 function render(){side();topbar();const c=$('#ct');
@@ -162,7 +162,7 @@ function render(){side();topbar();const c=$('#ct');
 /* eventos (admin) */
 const sA=e=>e.aereo.reduce((x,i)=>x+i.v,0),sH=e=>e.hosp.reduce((x,i)=>x+i.v,0);
 function vEv(){const sel=V.c==='todas'?null:DATA.eventos.find(e=>e.id===V.c);
- $('#ct').innerHTML=`<div class="lbl">Rhein Viagens · Eventos</div><h1 class="pg">${sel?esc(sel.cidade)+' <span>2027</span>':'Emissões e hospedagens <span>2027</span>'}</h1><p class="lead">${sel?'Passagens, hospedagens, comprovantes e nota fiscal do evento.':'Cada evento reúne as passagens e as hospedagens por cidade, com o comprovante da reserva, o cartão de embarque e a nota fiscal.'}</p><div class="tot" id="tot"></div><div class="demo"><b>Protótipo de demonstração.</b> Cidades, pastores, valores e documentos são fictícios.</div>
+ $('#ct').innerHTML=`<div class="lbl">Rhein Viagens · Eventos</div><h1 class="pg">${sel?esc(sel.cidade)+' <span>2027</span>':'Emissões e hospedagens <span>2027</span>'}</h1><p class="lead">${sel?'Passagens, hospedagens, comprovantes e nota fiscal do evento.':'Cada evento reúne as passagens e as hospedagens por cidade, com o comprovante da reserva, o cartão de embarque e a nota fiscal.'}</p><div class="tot" id="tot"></div>
  <div class="filt"><input class="q" id="q" type="search" placeholder="Buscar pastor ou cidade" autocomplete="off" aria-label="Buscar pastor ou cidade" value="${esc(busca)}"></div><div id="evs"></div>`;
  $('#q').oninput=e=>{busca=norm(e.target.value.trim());evLista()};evLista()}
 function hl(t){if(!busca)return esc(t);const n=norm(t),i=n.indexOf(busca);if(i<0)return esc(t);return esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+busca.length))+'</mark>'+esc(t.slice(i+busca.length))}
@@ -189,7 +189,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-arq]');if(
 /* reembolso (admin) */
 function vRbAdmin(){const all=todos();const tt=s=>all.filter(i=>s===true||stOf(i)===s).reduce((x,i)=>x+i.valor,0);
  $('#ct').innerHTML=`<div class="lbl">Rhein Viagens · Reembolso</div><h1 class="pg">Reembolso <span>2027</span></h1><p class="lead">Comprovantes de gastos enviados pelos pastores, com o e-mail de cada um. Aprove ou recuse cada pedido.</p>
- <div class="tot" id="rbt"></div><div class="demo"><b>Protótipo:</b> os envios feitos pelos pastores neste navegador aparecem aqui. Os demais são exemplos fictícios.</div>
+ <div class="tot" id="rbt"></div>
  <div class="filt"><input class="q" id="rq" type="search" placeholder="Buscar pastor ou e-mail" autocomplete="off" aria-label="Buscar pastor ou e-mail" value="${esc(rbq)}"><select class="sel" id="rs" aria-label="Filtrar por situação">${['todos','Pendente','Aprovado','Recusado'].map(s=>`<option value="${s}"${s===rbs?' selected':''}>${s==='todos'?'Todos':s+'s'.replace('s','s')}</option>`).join('')}</select></div><div id="rbl"></div>`;
  $('#rq').oninput=e=>{rbq=norm(e.target.value.trim());rbLista()};$('#rs').onchange=e=>{rbs=e.target.value;rbLista()};rbLista()}
 function rbLista(){const all=todos();const sum=s=>all.filter(i=>s===true||stOf(i)===s).reduce((x,i)=>x+i.valor,0);
@@ -204,7 +204,7 @@ function rbLista(){const all=todos();const sum=s=>all.filter(i=>s===true||stOf(i
  $('#rbl').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const[id,s]=b.dataset.s.split('|');setSt(id,s);side();rbLista();toast(s==='Aprovado'?'Reembolso aprovado':'Reembolso recusado')})}
 /* pastor */
 function vMv(){const me=U.nomeBase;const evs=DATA.eventos.filter(e=>e.aereo.some(i=>i.nome===me));
- $('#ct').innerHTML=`<div class="lbl">Rhein Viagens · Minhas viagens</div><h1 class="pg">Minhas viagens <span>2027</span></h1><p class="lead">Suas passagens emitidas, com o comprovante da reserva e o cartão de embarque.</p><div class="demo"><b>Protótipo de demonstração.</b> Dados fictícios.</div>
+ $('#ct').innerHTML=`<div class="lbl">Rhein Viagens · Minhas viagens</div><h1 class="pg">Minhas viagens <span>2027</span></h1><p class="lead">Suas passagens emitidas, com o comprovante da reserva e o cartão de embarque.</p>
  ${evs.map(e=>`<article class="ev"><div class="hd"><div><div class="tag">${esc(e.data)}</div><h2><i>/</i> ${esc(e.cidade)}<small>${esc(e.uf)}</small></h2></div></div><div class="col">${e.aereo.filter(i=>i.nome===me).map(i=>`<div class="it"><div><b>Passagem aérea</b></div><div class="r">${i.o} &rarr; ${i.d} &rarr; ${i.o}</div><a href="${esc(i.link)}" target="_blank" rel="noopener">Comprovante e cartão de embarque &nearr;</a><div class="vl"></div></div>`).join('')}</div></article>`).join('')||'<div class="vazio"><b>Nenhuma viagem emitida.</b></div>'}`}
 function vRbPastor(){const meus=todos().filter(i=>i.email===U.email).sort((a,b)=>b.data.localeCompare(a.data));const opts=U.cidades.map(c=>`<option value="${c}">${esc(cidNome(c))}</option>`).join('');
  $('#ct').innerHTML=`<div class="lbl">Rhein Viagens · Reembolso</div><h1 class="pg">Pedir <span>reembolso</span></h1><p class="lead">Envie o comprovante do gasto (PDF, JPG ou PNG, até 5 MB). A equipe da Rhein analisa o pedido.</p>
